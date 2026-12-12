@@ -6,6 +6,8 @@
 const LOG = [];
 const say = (s) => { LOG.push(s); document.getElementById('out').textContent = LOG.join('\n'); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+window.addEventListener('error', (e) => say('ERROR: ' + e.message + ' @line ' + e.lineno + ' ' + (e.filename || '')));
+window.addEventListener('unhandledrejection', (e) => say('REJECT: ' + ((e.reason && e.reason.message) || e.reason)));
 
 const CAP = { chat: [], tts: [], plays: [], blobs: [] };
 
@@ -68,11 +70,11 @@ function b64silence(bytes) {
   // 4) app.js 실행
   await new Promise((res, rej) => {
     const s = document.createElement('script');
-    s.src = 'app.js?h=' + Date.now();
+    s.src = '_new-app.js?h=' + Date.now();
     s.onload = res; s.onerror = rej;
     document.body.appendChild(s);
   });
-  say('app.js loaded, state.view=' + (history.state && history.state.view));
+  say('app.js loaded, state.view=' + (history.state && history.state.view) + ' cards=' + document.getElementById('friend-grid').children.length);
   await sleep(300);
 
   // 5) 친구 카드 클릭 → 첫 인사 + TTS 요청
