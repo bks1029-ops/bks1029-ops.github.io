@@ -830,7 +830,7 @@ async function speak(text, c) {
       console.warn('[소리] 재생 실패:', why);
       if (Date.now() - lastSoundWarn > 20000) {
         lastSoundWarn = Date.now();
-        toast('소리가 나오지 않았어요 — ' + why.slice(0, 34));
+        toast('소리가 나오지 않았어요. 설정에서 소리 테스트를 해 볼 수 있어요.');
       }
     }
   } catch (e) {
