@@ -1028,6 +1028,7 @@ async function send(text) {
     }
   }
 
+  document.body.dataset.dbg = `send ${stageBefore}->${st.stage} just=${!!st.justNamed} name=${st.name}`;
   await respond(c, st, clean);
   if (st.justNamed) st.justNamed = false;
   save();
@@ -1069,6 +1070,7 @@ async function respond(c, st, userText, hidden) {
         } else if (st.stage === 'naming') {
           txt = c.suggest(polite);
         } else if (st.justNamed) {
+          document.body.dataset.dbg2 = 'named-branch';
           txt = c.named(polite);
         } else {
           txt = demoReply(c, st, userText);
