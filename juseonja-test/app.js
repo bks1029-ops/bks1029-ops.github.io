@@ -848,6 +848,7 @@ async function callGemini(system, contents, json) {
         if (res.status === 404) { lastErr = new ApiError(msg, 'model'); break; }
         if (res.status === 400 && /thinking/i.test(msg) && withThinking) { continue; }
         if (res.status === 400 && /API key/i.test(msg)) throw new ApiError('API 키가 올바르지 않아요. 설정에서 다시 확인해 주세요.', 'key');
+        if (res.status === 400) throw new ApiError('요청이 거절되었어요: ' + msg.slice(0, 90), 'badrequest');
         if (res.status === 403) throw new ApiError('이 키로는 사용할 수 없어요(권한·결제 확인).', 'forbidden');
         if (res.status === 429) throw new ApiError('지금 사용량이 많아요. 1분 뒤 다시 해 볼까요?', 'quota');
         if (res.status >= 500) throw new ApiError('AI 쪽에 잠시 문제가 생겼어요. 조금 뒤 다시 해 볼까요?', 'server');
@@ -866,7 +867,7 @@ async function callGemini(system, contents, json) {
       return text;
     }
   }
-  throw lastErr || new ApiError('모델을 찾지 못했어요.', 'model');
+  throw lastErr || new ApiError('모델을 찾지 못했어요. 설정에서 모델을 바꿔 보세요.', 'model');
 }
 
 /* ------- 3인 대화 JSON 파싱 ------- */
@@ -985,7 +986,7 @@ async function send(text) {
   const st = charState(c.id);
   const clean = String(text).trim();
   if (!clean) return;
-  stopRec(false);
+  stopRec(state.settings.handsFree && micArmed);
   el.input.value = '';
 
   pushMsg({ role: 'user', text: clean, ts: Date.now() });
