@@ -416,7 +416,7 @@ body {
 
 /* 대화가 길어지면 인물 사진 축소 */
 .stage.compact .portrait-wrap { height: 92px; border-radius: 20px; }
-.stage.compact .stage-img { object-position: 50% 22%; }
+.stage.compact .stage-img { object-position: 50% 10%; }
 .stage.compact .stage-name { left: auto; right: 12px; top: 50%; bottom: auto; transform: translateY(-50%); font-size: 12.5px; padding: 3px 10px; }
 .stage.compact .wave { height: 26px; margin-top: 2px; }
 .stage.compact .caption { font-size: 13.5px; min-height: 20px; }

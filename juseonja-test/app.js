@@ -753,7 +753,7 @@ A는 너(${c.title}), B는 함께 온 친구(${g.title})다.`;
     s += `
 
 [아주 중요한 순간]
-방금 사용자가 네 이름 "${st.name}"의 뜻을 설명해 주었다. 고맙다는 말과 함께 그 뜻을 한 번 되짚어 주고, 자연스럽게 첫 번째 일상 화제를 꺼내라. 2~3문장.`;
+방금 사용자가 네 이름 "${st.name}"의 뜻을 설명해 주었다. 고맙다는 말과 함께 그 뜻을 한 번 되짚어 주고, 자연스럽게 첫 번째 일상 화제를 꺼내라. 2~3문장. 사용자가 뜻을 잘 모르겠다고 하면 억지로 캐묻지 말고 웃어넘겨라.`;
   } else if (st.stage === 'done' && st.name) {
     s += `
 
@@ -846,7 +846,7 @@ async function callGemini(system, contents, json) {
         const msg = payload?.error?.message || `HTTP ${res.status}`;
         const status = payload?.error?.status || '';
         if (res.status === 404) { lastErr = new ApiError(msg, 'model'); break; }
-        if (res.status === 400 && /thinking/i.test(msg) && withThinking) { continue; }
+        if (res.status === 400 && withThinking && /thinking|unknown name|invalid json payload/i.test(msg)) { continue; }
         if (res.status === 400 && /API key/i.test(msg)) throw new ApiError('API 키가 올바르지 않아요. 설정에서 다시 확인해 주세요.', 'key');
         if (res.status === 400) throw new ApiError('요청이 거절되었어요: ' + msg.slice(0, 90), 'badrequest');
         if (res.status === 403) throw new ApiError('이 키로는 사용할 수 없어요(권한·결제 확인).', 'forbidden');
@@ -1015,7 +1015,11 @@ async function send(text) {
     st.justNamed = true;
   } else if (st.stage === 'naming') {
     // 제안한 이름 중 고르거나 새 이름
-    const nm = extractName(clean.replace(/(첫|두|1|2)\s*번째?/g, '').trim()) || null;
+    const lastAi = [...st.history].reverse().find((m) => m.role !== 'user' && m.role !== 'system');
+    const quoted = (lastAi?.text.match(/["'“”‘’]([^"'“”‘’]{1,10})["'“”‘’]/g) || [])
+      .map((x) => x.replace(/["'“”‘’]/g, '').trim()).filter(Boolean);
+    let nm = quoted.find((n) => clean.includes(n)) || null;
+    if (!nm) nm = extractName(clean.replace(/(첫|두|1|2)\s*번째?/g, '').trim()) || null;
     if (nm) {
       st.name = nm;
       st.stage = 'explain';
@@ -1123,9 +1127,9 @@ function demoGroup(c, g, st, userText, isIntro) {
     ];
   }
   return [
-    A(`${pick(cd.react)} ${bName}${josaWa(bName)}, 너는 어떻게 생각해?`),
+    A(`${pick(cd.react)} ${bName}, 너는 어떻게 생각해?`),
     B(`${pick(gd.react)} ${pick(gd.ask)}`),
-    A(`그래, ${aName}도 궁금하다. 천천히 말해 봐.`)
+    A('그래, 나도 궁금하다. 천천히 말해 봐.')
   ];
 }
 
