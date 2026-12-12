@@ -1565,6 +1565,9 @@ async function send(text) {
       st.stage = 'explain';
       updateStageName();
       el.stage.classList.add('has-name');
+    } else if (rename && rename[1] === st.name) {
+      // 같은 이름을 다시 말한 것은 뜻 설명이 아니라 확인이다. "왜 그 이름으로?"를 또 묻지 않는다.
+      st.stage = 'done';
     } else if (/(그건|그거)\s*이름\s*아니|이름\s*아니야|잘못\s*지었|이름\s*다시/.test(clean)) {
       st.name = '';
       st.stage = 'ask';
