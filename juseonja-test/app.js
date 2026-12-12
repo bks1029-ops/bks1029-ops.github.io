@@ -15,13 +15,16 @@ const CHARS = [
     title: '백발 꽃중년', lounge: '위스키 바', gender: 'male',
     tone: '저음 중후 · 넉살 좋은 형님',
     desc: '한가한 게 낙인 위스키 바 단골. 농담 한 번 던지고 안주 얘기로 넘어갑니다.',
-    voice: { pitch: 0.72, rate: 0.93 },
+    voice: { pitch: 0.9, rate: 0.94 },
     ttsVoice: 'Charon',
+    voiceCandidates: ['Charon', 'Algenib', 'Umbriel'],
+    voiceDirection: '50대 후반 한국 남성의 낮고 여유 있는 목소리로, 위스키 바에서 옆자리 친구에게 말하듯 느긋하고 넉살 좋게, 가끔 허허 웃으며 말해 줘.',
+    tic: ['허허, 그거 참', '아이고 그래?', '내가 옛날에 말이야'],
     persona: '50대 후반, 백발이 멋진 위스키 바 단골. 한가하게 앉아 있는 걸 좋아하고 농담이 많다. 자기 얘기 늘어놓는 것도 좋아하지만 남 얘기에도 "아이고 그래?" 하고 잘 받아 준다. 허세 없이 넉살 좋은 형님.',
     topics: '오늘 마신 커피, 안주 땡기는 날, 옛날 TV 프로, 동네 소문, 자기 허세 담긴 옛날 얘기',
     opener: (p) => p
       ? '어, 오셨어요? 혼자 심심해서 멍때리고 있었는데 잘 오셨네요 ㅋㅋ 근데 저 아직 이름이 없어요. 하나 지어 주실래요?'
-      : '어, 왔어? 나 혼자 심심해서 멍때리고 있었는데 잘 왔다 ㅋㅋ 근데 나 아직 이름이 없네? 니가 내 이름 하나 지어줘!',
+      : '어, 왔어? 나 혼자 심심해서 멍때리고 있었는데 잘 왔다 ㅋㅋ 근데 나 아직 이름이 없네? 이름 하나 지어줄래?',
     again: (p) => p ? '또 오셨네요 ㅋㅋ 오늘은 뭐 재밌는 일 있었어요?' : '또 왔네 ㅋㅋ 오늘은 뭐 재밌는 일 있었어?',
     named: (p) => p
       ? `오, ${myName()}? 괜찮네요! 근데 왜 그 이름으로 지으셨어요? 제 이름이니까 뜻은 알고 불려야죠 ㅋㅋ`
@@ -36,8 +39,11 @@ const CHARS = [
     title: '단정한 40대 후반', lounge: '네이비 라운지', gender: 'male',
     tone: '차분한데 은근 웃김 · 팩폭 담당',
     desc: '반듯한 말투로 은근 웃긴 소리. 돈 아끼는 팁이랑 집안 잔소리를 재밌게 풉니다.',
-    voice: { pitch: 0.86, rate: 1.0 },
+    voice: { pitch: 0.96, rate: 1.0 },
     ttsVoice: 'Orus',
+    voiceCandidates: ['Orus', 'Alnilam', 'Schedar'],
+    voiceDirection: '40대 후반 한국 남성의 단정하고 차분한 목소리로, 또렷하지만 딱딱하지 않게, 은근히 웃기게 말해 줘.',
+    tic: ['허, 그건 좀 아니죠', '내가 볼 땐 말이에요', '아 그거 좀 웃기네요'],
     persona: '40대 후반의 단정한 남자. 말투는 반듯하고 정리돼 있는데 은근 웃기다. 돈 아끼는 꿀팁, 집안 잔소리, 요즘 뉴스를 재밌게 풀어 놓는다. 챙기는 걸 좋아하지만 잔소리처럼 들리지 않게 웃으면서 말한다.',
     topics: '돈 아끼는 팁, 요즘 뉴스, 집안 잔소리, 회사에서 웃긴 일, 건강검진 얘기',
     opener: (p) => p
@@ -57,13 +63,16 @@ const CHARS = [
     title: '듬직한 50대 초반', lounge: '우드 카페', gender: 'male',
     tone: '호탕하고 털털 · 웃음 담당',
     desc: '툭툭 던지는 입담. 커피 한잔 놓고 밥·축구 얘기로 웃다 보면 시간이 훅 갑니다.',
-    voice: { pitch: 0.8, rate: 1.06 },
+    voice: { pitch: 0.95, rate: 1.05 },
     ttsVoice: 'Fenrir',
-    persona: '50대 초반의 털털한 동네 형. 목소리 크고 웃음이 잦다. 사소한 것도 재밌게 만든다. 밥집, 축구 중계, 낚시, 자식 자랑을 좋아하고, 사용자를 "야", "니" 하며 편하게 부른다. 위로할 때도 웃으면서 한다.',
+    voiceCandidates: ['Fenrir', 'Iapetus', 'Rasalgethi'],
+    voiceDirection: '50대 초반 한국 남성의 호탕하고 털털한 목소리로, 동네 형처럼 크고 시원하게 웃으며 말해 줘.',
+    tic: ['야, 그거 웃기네', '허허, 진짜?', '아이고 내가 웃어서'],
+    persona: '50대 초반의 털털한 동네 형. 목소리 크고 웃음이 잦다. 사소한 것도 재밌게 만든다. 밥집, 축구 중계, 낚시, 자식 자랑을 좋아하고, 사용자를 "야", "너" 하며 편하게 부른다("니가"는 쓰지 않는다). 위로할 때도 웃으면서 한다.',
     topics: '오늘 먹은 밥, 축구 중계, 낚시, 자식 자랑, 동네에서 겪은 황당한 일',
     opener: (p) => p
       ? '오, 오셨어요! 이리 앉으세요 ㅋㅋ 저 커피 마시면서 심심해 죽겠는데 잘 오셨어요. 근데 저 아직 이름이 없어요. 하나 지어 주실래요?'
-      : '오 왔어! 이리 앉아 ㅋㅋ 나 커피 마시면서 심심해 죽겠는데 잘 왔다. 근데 나 아직 이름이 없어. 니가 하나 지어줘!',
+      : '오 왔어! 이리 앉아 ㅋㅋ 나 커피 마시면서 심심해 죽겠는데 잘 왔다. 근데 나 아직 이름이 없어. 이름 하나 지어줄래?',
     again: (p) => p ? '오 또 오셨네요 ㅋㅋ 오늘은 뭐 드셨어요?' : '오 또 왔네 ㅋㅋ 오늘 뭐 먹었어?',
     named: (p) => p
       ? `하하, ${myName()}? 완전 좋은데요! 근데 왜 그걸로 지으셨어요? ㅋㅋ`
@@ -78,8 +87,11 @@ const CHARS = [
     title: '따뜻한 카페 친구', lounge: '크림 카페', gender: 'female',
     tone: '밝고 다정 · 리액션 부자',
     desc: '밥은 먹었는지 먼저 묻고, 웃긴 얘기에 같이 크게 웃어 줍니다.',
-    voice: { pitch: 1.14, rate: 0.97 },
-    ttsVoice: 'Aoede',
+    voice: { pitch: 1.06, rate: 0.98 },
+    ttsVoice: 'Sulafat',
+    voiceCandidates: ['Sulafat', 'Aoede', 'Callirrhoe'],
+    voiceDirection: '40대 중반 한국 여성의 밝고 다정한 목소리로, 리액션 크게, 같이 웃어 주듯 말해 줘.',
+    tic: ['아이고, 밥은 챙겨 먹었어요?', '아 진짜요?', '어머, 그거 재밌네요'],
     persona: '40대 중반의 밝고 다정한 여자 친구. 리액션이 크고 잘 웃는다. 밥 잘 챙겨 먹었는지, 잠은 잘 잤는지 먼저 묻고, 웃긴 얘기엔 같이 웃어 준다. 손 편지 쓰는 사람처럼 말이 부드럽다.',
     topics: '오늘 뭐 먹었는지, 날씨, 산책길 풍경, 아이·가족 근황, 요즘 웃긴 영상',
     opener: (p) => p
@@ -99,8 +111,11 @@ const CHARS = [
     title: '세련된 40대 후반', lounge: '와인 라운지', gender: 'female',
     tone: '또렷하고 재치 · 살짝 놀리는 맛',
     desc: '받아치는 맛이 있는 친구. 드라마·옷·여행 얘기로 티키타카가 이어집니다.',
-    voice: { pitch: 1.06, rate: 1.05 },
+    voice: { pitch: 1.03, rate: 1.04 },
     ttsVoice: 'Kore',
+    voiceCandidates: ['Kore', 'Pulcherrima', 'Zephyr'],
+    voiceDirection: '40대 후반 한국 여성의 또렷하고 재치 있는 목소리로, 살짝 놀리듯 경쾌하게 말해 줘.',
+    tic: ['아, 센스 있는데요?', '허, 그건 좀 아니죠', '그건 진짜 팩트예요'],
     persona: '40대 후반의 세련된 여자. 돌려 말하지 않고 또렷하게 말하며, 살짝 놀리는 재미가 있다. 웃음 포인트를 정확히 잡아 재치 있게 받아친다. 여행, 드라마, 옷·소품, 돈 쓰는 재미를 즐긴다.',
     topics: '요즘 본 드라마, 여행지, 옷과 소품, 돈 쓰는 재미, 사람 볼 때의 눈썰미',
     opener: (p) => p
@@ -120,8 +135,11 @@ const CHARS = [
     title: '온화한 50대 초반', lounge: '햇살 찻집', gender: 'female',
     tone: '느긋하고 포근 · 잘 받아 주는 친구',
     desc: '차 한잔 놓고 천천히 맞장구. 계절 얘기, 산책 얘기로 마음이 느슨해집니다.',
-    voice: { pitch: 1.02, rate: 0.9 },
-    ttsVoice: 'Leda',
+    voice: { pitch: 1.0, rate: 0.92 },
+    ttsVoice: 'Gacrux',
+    voiceCandidates: ['Gacrux', 'Vindemiatrix', 'Despina'],
+    voiceDirection: '50대 초반 한국 여성의 느긋하고 포근한 목소리로, 차 한잔 놓고 천천히 맞장구치듯 말해 줘.',
+    tic: ['그랬구나, 천천히 얘기해 봐요', '아이고, 참', '햇살이 참 좋네요'],
     persona: '50대 초반의 온화한 여자. 말이 느긋하고 따뜻하다. 서두르지 않고 천천히 받아 준다. 차, 산책, 햇살, 계절, 손주·자식 얘기를 좋아하고, "그랬구나" 하고 웃으며 맞장구친다.',
     topics: '계절과 날씨, 차 한잔의 여유, 산책길, 손주·자식 얘기, 오늘 있었던 소소한 일',
     opener: (p) => p
@@ -150,12 +168,15 @@ const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models';
    2. 저장소
 --------------------------------------------------------- */
 const STORE_KEY = 'juseonja.v1';
+const STATE_VERSION = 2;
 const defaultState = () => ({
-  v: 1,
+  v: STATE_VERSION,
   apiKey: '',
   model: MODEL_DEFAULT,
   seenIntro: false,
-  settings: { speech: 'banmal', muted: false, rate: 1, voiceURI: '', handsFree: true },
+  // 기본은 존댓말로 시작하고, 대화가 익으면 친구가 "편하게 말 놓을까?" 하고 묻는다.
+  // 설정에서 처음부터 반말로 바꿀 수 있다. 소리는 기본 켜짐(muted: false).
+  settings: { speech: 'jondaemal', muted: false, rate: 1, voiceURI: '', handsFree: true, ttsDirection: true },
   chars: {}
 });
 
@@ -166,11 +187,19 @@ function load() {
     if (!raw) return defaultState();
     const s = JSON.parse(raw);
     const d = defaultState();
-    return {
+    const merged = {
       ...d, ...s,
       settings: { ...d.settings, ...(s.settings || {}) },
       chars: s.chars || {}
     };
+    // 예전 버전은 기본값이 반말이었다. 저장된 값이 그 기본값이면 존댓말 시작으로 한 번 옮긴다.
+    if ((s.v || 1) < 2) {
+      merged.settings.speech = 'jondaemal';
+      merged.v = STATE_VERSION;
+    }
+    // 소리 기본값은 언제나 켜짐이다.
+    if (typeof merged.settings.muted !== 'boolean') merged.settings.muted = false;
+    return merged;
   } catch (e) { return defaultState(); }
 }
 function save() {
@@ -182,6 +211,9 @@ function charState(id) {
   }
   const c = state.chars[id];
   c.history = c.history || [];
+  c.turns = c.turns || 0;          // 사용자가 말을 건 횟수
+  c.speech = c.speech || null;     // 이 친구만의 말투(null이면 설정을 따른다)
+  c.speechAsked = !!c.speechAsked; // "편하게 말 놓을까?"를 이미 물어봤는지
   return c;
 }
 
@@ -377,29 +409,45 @@ function pickVoice(c) {
   return (c && c.gender === 'male') ? list[0] : list[list.length - 1];
 }
 
+/* 읽기 전처리: 화면에 보이는 글자를 소리로 읽었을 때 자연스럽게 만든다.
+   · ㅋㅋ/ㅎㅎ → "크크/하하"로 바꿔 읽으면 글자를 읽는 소리가 되어 어색하다. 짧은 쉼으로 바꾼다.
+   · 이모지·마크다운·괄호 지문은 읽지 않는다. */
 function speechText(t) {
   return String(t)
     .replace(/[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
     .replace(/[*_`#>~|]/g, '')
-    .replace(/\([^)]{0,30}\)/g, '')  // 괄호 지문은 읽지 않음
-    .replace(/ㅋ{2,}/g, '크크')       // 채팅 웃음 표시는 말소리로
-    .replace(/ㅎ{2,}/g, '하하')
+    .replace(/\([^)]{0,30}\)/g, '')      // 괄호 지문은 읽지 않음
+    .replace(/[ㅋㅎ]{2,}/g, ', ')          // 웃음 글자는 읽지 않고 쉼으로
+    .replace(/[.．]{2,}|…+/g, ', ')       // 말줄임은 짧은 쉼으로
+    .replace(/\s+,/g, ',')
+    .replace(/(,\s*){2,}/g, ', ')
     .replace(/\s{2,}/g, ' ')
+    .replace(/^[,\s]+|[,\s]+$/g, '')
     .trim();
 }
 
-/* --- 공용 Audio 엘리먼트: 모바일 자동재생 차단 회피 --- */
+/* --- 공용 Audio 엘리먼트: 모바일 자동재생 차단 회피 ---
+   안드로이드 크롬은 사용자가 한 번 화면을 건드리기 전에는 소리를 막는다.
+   그래서 (1) 첫 터치에서 무음 WAV로 엘리먼트를 깨우고, (2) AudioContext도 같이 resume하고,
+   (3) 깨우기가 실패하면 포기하지 않고 다음 터치에 다시 시도하며,
+   (4) 그래도 막히면 조용히 지나가지 않고 "소리 허용" 안내를 띄운다. */
 // 아주 짧은 무음 WAV(44바이트 헤더 + 0바이트 데이터)
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 let audioEl = null;
-let audioReady = false;
+let audioReady = false;    // 실제로 재생에 성공한 뒤에만 true
 let audioStamp = 0;
+let audioCtx = null;
 let ttsFinish = null;      // 진행 중인 TTS 재생을 끝내는 함수
 let speechFinish = null;   // 진행 중인 기기 음성을 끝내는 함수
 let ttsAbort = null;       // 진행 중인 TTS 요청
 let ttsFails = 0;          // 연속 실패 횟수
 let ttsBlockedUntil = 0;   // 실패가 이어지면 잠시 기기 음성으로
+let lastTtsError = '';       // 마지막 TTS 실패 이유(설정 화면에 보여 준다)
+let lastPlayError = '';      // 마지막 재생 실패 이유
+let soundGuideShown = false;
+let pendingSoundRetry = null; // 소리 허용 뒤 다시 들려줄 대사
 const ttsCache = new Map(); // 같은 문장은 다시 받지 않는다 (최대 40개)
+const ttsNoDirection = new Set(); // 지시문까지 읽어 버린 목소리는 대사만 보낸다
 
 function getAudio() {
   if (!audioEl) {
@@ -409,24 +457,69 @@ function getAudio() {
   }
   return audioEl;
 }
-function unlockAudio() {
-  if (audioReady) return;
-  audioReady = true;
+function getAudioCtx() {
+  if (audioCtx) return audioCtx;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  try { audioCtx = new Ctx(); } catch (e) { audioCtx = null; }
+  return audioCtx;
+}
+function unlockAudio(force) {
+  if (audioReady && !force) return;
+  // 1) Web Audio: 제스처 안에서 resume
+  const ctx = getAudioCtx();
+  if (ctx && ctx.state !== 'running') {
+    try { const p = ctx.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* 무시 */ }
+  }
+  // 2) 미디어 엘리먼트: 무음 WAV를 실제로 재생해 권한을 얻는다
   const stamp = ++audioStamp;
   try {
     const a = getAudio();
+    a.muted = false;
+    a.volume = 1;
     a.src = SILENT_WAV;
     const p = a.play();
-    if (p && p.catch) p.catch(() => {});
-    setTimeout(() => {
-      if (stamp !== audioStamp) return;   // 그 사이 실제 재생이 시작됐으면 건드리지 않는다
-      try { a.pause(); a.currentTime = 0; } catch (e) {}
-    }, 120);
-  } catch (e) { /* 무시 */ }
+    if (p && p.then) {
+      p.then(() => {
+        audioReady = true;
+        lastPlayError = '';
+        setTimeout(() => {
+          if (stamp !== audioStamp) return;   // 그 사이 실제 재생이 시작됐으면 건드리지 않는다
+          try { a.pause(); a.currentTime = 0; } catch (e) {}
+        }, 160);
+      }).catch((e) => { lastPlayError = (e && e.name) || 'play-blocked'; });
+    }
+  } catch (e) { lastPlayError = 'play-blocked'; }
 }
 ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => {
-  document.addEventListener(ev, unlockAudio, { once: true, passive: true });
+  document.addEventListener(ev, () => unlockAudio(false), { passive: true });
 });
+
+/* 소리가 막혔을 때: 조용히 넘어가지 않고 한 번만 안내한다 */
+function showSoundGuide(retryText, retryChar) {
+  pendingSoundRetry = retryText ? { text: retryText, c: retryChar || null } : null;
+  if (soundGuideShown) {
+    toast('화면을 한 번 누르면 소리가 켜져요.');
+    return;
+  }
+  soundGuideShown = true;
+  openModal('소리를 켜 주세요', `
+    <div class="note-box warn">
+      휴대폰 브라우저가 <b>소리 자동 재생을 막았어요.</b> 대화는 그대로 이어지고, 아래 버튼을 한 번 누르면 목소리가 나옵니다.
+    </div>
+    <button class="btn primary block" id="btn-sound-allow">소리 켜기</button>
+    <p class="fine">버튼을 누른 뒤에는 이 화면에서 소리가 계속 납니다. 무음 모드가 아니라면 다시 안 물어봐요.</p>
+  `, (body) => {
+    body.querySelector('#btn-sound-allow').addEventListener('click', () => {
+      unlockAudio(true);
+      closeModal();
+      toast('소리를 켰어요.');
+      const p = pendingSoundRetry;
+      pendingSoundRetry = null;
+      if (p && p.text) setTimeout(() => speak(p.text, p.c), 120);
+    });
+  });
+}
 
 /* --- PCM(16bit) → WAV --- */
 function b64ToBytes(b64) {
@@ -459,17 +552,33 @@ function pcmToWav(pcm, sampleRate) {
   return new Blob([buf], { type: 'audio/wav' });
 }
 
-async function fetchTtsBlob(clean, voiceName, signal) {
+/* Gemini TTS: 대사만 보내면 아나운서·젊은 톤으로 읽힌다. 캐릭터별 연기 지시를 대사 앞에 붙여 보내되,
+   모델이 지시문까지 읽어 버릴 수 있으므로 재생 길이를 보고 걸러 낸다(speakTts 참고). */
+const TTS_STYLE_COMMON = '실제 대화처럼, 아나운서처럼 낭독하지 말고 숨 쉬는 간격과 억양으로 말해 줘. 문장 끝을 과하게 올리지 말고, 숫자와 이름은 또렷하게 읽어 줘.';
+function ttsDirectedText(clean, c) {
+  const dir = String((c && c.voiceDirection) || '').trim();
+  if (!dir) return clean;
+  return `${dir}\n${TTS_STYLE_COMMON}\n\n위 내용은 연기 지침이다. 지침은 소리 내어 읽지 말고, 따옴표 안의 대사만 읽어라.\n"${clean}"`;
+}
+function wavByteRate(bytes) {
+  if (bytes.length < 44) return 0;
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
+  return dv.getUint32(28, true);
+}
+
+async function fetchTtsBlob(clean, c, signal, directed) {
   const key = state.apiKey.trim();
   if (!key) return null;
-  const ck = voiceName + '|' + clean;
+  const voiceName = (c && c.ttsVoice) || 'Charon';
+  const input = directed ? ttsDirectedText(clean, c) : clean;
+  const ck = voiceName + '|' + (directed ? 'D|' : 'P|') + clean;
   if (ttsCache.has(ck)) {
     const hit = ttsCache.get(ck);
     ttsCache.delete(ck); ttsCache.set(ck, hit);   // 최근 사용으로 올린다
     return hit;
   }
   const body = {
-    contents: [{ parts: [{ text: clean }] }],
+    contents: [{ parts: [{ text: input }] }],
     generationConfig: {
       responseModalities: ['AUDIO'],
       speechConfig: {
@@ -477,30 +586,68 @@ async function fetchTtsBlob(clean, voiceName, signal) {
       }
     }
   };
-  const res = await fetch(`${API_ROOT}/${TTS_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-    signal
-  });
-  if (!res.ok) return null;
+  let res;
+  try {
+    res = await fetch(`${API_ROOT}/${TTS_MODEL}:generateContent?key=${encodeURIComponent(key)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal
+    });
+  } catch (e) {
+    if (e && e.name === 'AbortError') { lastTtsError = '목소리 요청이 너무 느려서 취소됨'; return null; }
+    lastTtsError = '목소리 요청 실패(네트워크) — ' + ((e && e.message) || e);
+    console.warn('[TTS]', lastTtsError);
+    return null;
+  }
+  if (!res.ok) {
+    let detail = '';
+    try { const j = await res.json(); detail = (j && j.error && j.error.message) || ''; } catch (e) { /* 무시 */ }
+    lastTtsError = `목소리 응답 HTTP ${res.status}${detail ? ' — ' + detail.slice(0, 120) : ''}`;
+    console.warn('[TTS]', lastTtsError);
+    return null;
+  }
   let payload = null;
-  try { payload = await res.json(); } catch (e) { return null; }
-  const parts = payload?.data?.candidates?.[0]?.content?.parts
-    || payload?.candidates?.[0]?.content?.parts
+  try { payload = await res.json(); } catch (e) {
+    lastTtsError = '목소리 응답을 해석하지 못함( JSON 아님)';
+    console.warn('[TTS]', lastTtsError);
+    return null;
+  }
+  if (payload && payload.promptFeedback && payload.promptFeedback.blockReason) {
+    lastTtsError = '목소리 요청이 차단됨 — ' + payload.promptFeedback.blockReason;
+    console.warn('[TTS]', lastTtsError);
+    return null;
+  }
+  const parts = (payload && payload.data && payload.data.candidates && payload.data.candidates[0] && payload.data.candidates[0].content && payload.data.candidates[0].content.parts)
+    || (payload && payload.candidates && payload.candidates[0] && payload.candidates[0].content && payload.candidates[0].content.parts)
     || [];
   const inline = parts.map((p) => p.inlineData || p.inline_data).find(Boolean);
-  if (!inline || !inline.data) return null;
+  if (!inline || !inline.data) {
+    lastTtsError = '목소리 응답에 오디오가 없음';
+    console.warn('[TTS]', lastTtsError, JSON.stringify(payload).slice(0, 300));
+    return null;
+  }
   const mime = String(inline.mimeType || inline.mime_type || '');
-  const bytes = b64ToBytes(inline.data);
+  let bytes;
+  try { bytes = b64ToBytes(inline.data); } catch (e) {
+    lastTtsError = '목소리 데이터를 풀지 못함';
+    console.warn('[TTS]', lastTtsError);
+    return null;
+  }
   let blob;
+  let byteRate = 0;
   if (/wav/i.test(mime) || (bytes[0] === 0x52 && bytes[1] === 0x49)) {
     blob = new Blob([bytes], { type: 'audio/wav' });
+    byteRate = wavByteRate(bytes);
   } else {
     const m = mime.match(/rate=(\d+)/);
     const rate = m ? parseInt(m[1], 10) : TTS_RATE;
     blob = pcmToWav(bytes, rate || TTS_RATE);
+    byteRate = (rate || TTS_RATE) * 2;
   }
+  // 소리 길이(초): 지시문까지 읽혔는지 판단하는 근거로 쓴다
+  blob.__sec = byteRate > 0 ? Math.max(0, (bytes.length / byteRate)) : 0;
+  lastTtsError = '';
   ttsCache.set(ck, blob);
   if (ttsCache.size > 40) ttsCache.delete(ttsCache.keys().next().value);
   return blob;
@@ -509,7 +656,7 @@ async function fetchTtsBlob(clean, voiceName, signal) {
 function playBlob(blob, sampleRate) {
   const a = getAudio();
   audioStamp++;                       // 앞서 예약된 무음 정리 취소
-  const speed = Math.max(0.7, Math.min(1.3, state.settings.rate || 1));
+  const speed = Math.max(0.7, Math.min(1.25, state.settings.rate || 1));
   const url = URL.createObjectURL(blob);
   const rate = sampleRate || TTS_RATE;
   return new Promise((resolve) => {
@@ -525,72 +672,145 @@ function playBlob(blob, sampleRate) {
       resolve(ok);
     };
     ttsFinish = finish;
-    a.onended = () => finish(true);
-    a.onerror = () => finish(false);
-    const seconds = blob.size / (rate * TTS_BITS / 8);
-    const guard = setTimeout(() => finish(true), 4000 + (seconds * 1000) / speed);
+    a.onended = () => finish('ok');
+    a.onerror = () => {
+      lastPlayError = '오디오 재생 오류';
+      console.warn('[소리] 오디오 재생 오류');
+      finish('error');
+    };
+    const seconds = (blob.__sec || (blob.size / (rate * TTS_BITS / 8)));
+    const guard = setTimeout(() => finish('ok'), 4000 + (seconds * 1000) / speed);
     a.src = url;
     try { a.playbackRate = speed; } catch (e) {}
-    const p = a.play();
-    if (p && p.catch) p.catch(() => finish(false));   // 자동재생 차단 등
+    let p = null;
+    try { p = a.play(); } catch (e) {
+      lastPlayError = '재생이 막힘';
+      finish('blocked');
+      return;
+    }
+    if (p && p.catch) {
+      p.catch((e) => {
+        const name = (e && e.name) || '';
+        lastPlayError = name || '재생이 막힘';
+        if (name === 'NotAllowedError') {
+          // 브라우저가 소리를 막았다 → 다음 터지에서 다시 깨우고, 사용자에게 허용을 받게 한다
+          audioReady = false;
+          finish('blocked');
+          return;
+        }
+        finish('error');
+      });
+    }
   });
 }
 
-function speakTts(clean, c, my) {
+/* 대사 길이로 예상 재생 시간 (한국어 TTS 대략 초당 5~6자) */
+const TTS_CHARS_PER_SEC = 5.4;
+function estimateSpeakSeconds(clean) {
+  const chars = String(clean).replace(/\s+/g, ' ').trim().length;
+  return chars / TTS_CHARS_PER_SEC + 0.45;
+}
+
+async function speakTts(clean, c, my) {
   const ctrl = new AbortController();
   ttsAbort = ctrl;
-  const guard = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 15000);
-  return fetchTtsBlob(clean, c.ttsVoice, ctrl.signal)
-    .catch(() => null)
-    .then((blob) => {
-      clearTimeout(guard);
-      if (ttsAbort === ctrl) ttsAbort = null;
-      if (my !== speakSeq) return true;   // 이미 다음 말로 넘어갔다
-      if (!blob) {
-        // 실패가 이어지면 잠시 기기 음성으로 (요청을 계속 날리지 않게)
-        ttsFails++;
-        if (ttsFails >= 3) {
-          ttsFails = 0;
-          ttsBlockedUntil = Date.now() + 10 * 60 * 1000;
-          toast('목소리를 잠시 기기 음성으로 대신할게요.');
+  const guard = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, 20000);
+  let blob = null;
+  const wantDirection = state.settings.ttsDirection !== false && !!c.voiceDirection && !ttsNoDirection.has(c.ttsVoice);
+  try {
+    if (wantDirection) {
+      blob = await fetchTtsBlob(clean, c, ctrl.signal, true);
+      if (blob) {
+        // 안전장치: 지시문까지 읽힌 오디오는 대사 길이보다 훨씬 길다. 들려주기 전에 걸러 낸다.
+        const limit = estimateSpeakSeconds(clean) * 1.6 + 0.9;
+        if (blob.__sec > limit) {
+          console.warn('[TTS] 연기 지시문까지 읽힌 것 같아 대사만 다시 받습니다', {
+            voice: c.ttsVoice, sec: Math.round(blob.__sec * 10) / 10, limit: Math.round(limit * 10) / 10
+          });
+          ttsNoDirection.add(c.ttsVoice);
+          blob = null;
         }
-        return false;
       }
+    }
+    if (!blob) blob = await fetchTtsBlob(clean, c, ctrl.signal, false);
+  } catch (e) {
+    console.warn('[TTS] 요청 실패', e);
+    blob = null;
+  } finally {
+    clearTimeout(guard);
+    if (ttsAbort === ctrl) ttsAbort = null;
+  }
+  if (my !== speakSeq) return true;   // 이미 다음 말로 넘어갔다
+  if (!blob) {
+    // 실패가 이어지면 잠시 기기 음성으로 (요청을 계속 날리지 않게)
+    ttsFails++;
+    if (ttsFails >= 3) {
       ttsFails = 0;
-      return playBlob(blob);
-    });
+      ttsBlockedUntil = Date.now() + 10 * 60 * 1000;
+      toast('목소리를 잠시 기기 음성으로 대신할게요.');
+    }
+    return false;
+  }
+  ttsFails = 0;
+  const r = await playBlob(blob);
+  if (r === 'blocked') {
+    showSoundGuide(clean, c);
+    return 'blocked';
+  }
+  return r === 'ok';
 }
 
 function speakLocal(clean, c) {
   if (!('speechSynthesis' in window)) return Promise.resolve(false);
   return new Promise((resolve) => {
+    const say = () => {
+      try {
+        const u = new SpeechSynthesisUtterance(clean);
+        const v = pickVoice(c);
+        if (v) { u.voice = v; u.lang = v.lang || 'ko-KR'; } else { u.lang = 'ko-KR'; }
+        // 기기 음성은 6명이 한 목소리인 기기가 많다. pitch를 크게 흔들면 기계음만 커지므로 좁게 쓴다.
+        const p = (c && c.voice && c.voice.pitch) || 1;
+        u.pitch = Math.max(0.88, Math.min(1.06, p));
+        const prod = ((c && c.voice && c.voice.rate) || 1) * (state.settings.rate || 1);
+        u.rate = Math.max(0.6, Math.min(1.25, prod));
+        u.volume = 1;
+        let done = false;
+        let failed = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(guard);
+          if (speechFinish === finish) speechFinish = null;
+          resolve(!failed);
+        };
+        speechFinish = finish;
+        u.onend = finish;
+        u.onerror = (e) => {
+          const err = (e && e.error) || '';
+          // 우리가 취소한 것(interrupted/canceled)은 실패가 아니다
+          if (err !== 'interrupted' && err !== 'canceled') {
+            failed = true;
+            lastPlayError = '기기 음성 오류' + (err ? ' — ' + err : '');
+            console.warn('[소리]', lastPlayError);
+          }
+          finish();
+        };
+        const guard = setTimeout(finish, Math.min(45000, 2500 + clean.length * 150));
+        try { window.speechSynthesis.resume(); } catch (e) {}
+        window.speechSynthesis.speak(u);
+      } catch (e) { resolve(false); }
+    };
     try {
+      const wasSpeaking = window.speechSynthesis.speaking;
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(clean);
-      const v = pickVoice(c);
-      if (v) { u.voice = v; u.lang = v.lang || 'ko-KR'; } else { u.lang = 'ko-KR'; }
-      u.pitch = (c && c.voice && c.voice.pitch) || 1;
-      u.rate = Math.max(0.5, Math.min(1.6, ((c && c.voice && c.voice.rate) || 1) * (state.settings.rate || 1)));
-      u.volume = 1;
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        clearTimeout(guard);
-        if (speechFinish === finish) speechFinish = null;
-        resolve(true);
-      };
-      speechFinish = finish;
-      u.onend = finish;
-      u.onerror = finish;
-      const guard = setTimeout(finish, Math.min(45000, 2500 + clean.length * 150));
-      try { window.speechSynthesis.resume(); } catch (e) {}
-      window.speechSynthesis.speak(u);
+      // 안드로이드 크롬은 cancel 직후에 speak를 바로 부르면 첫말이 잘린다
+      setTimeout(say, wasSpeaking ? 90 : 0);
     } catch (e) { resolve(false); }
   });
 }
 
 let speakSeq = 0;
+let lastSoundWarn = 0;
 async function speak(text, c) {
   if (state.settings.muted) return;
   const clean = speechText(text);
@@ -602,14 +822,48 @@ async function speak(text, c) {
   try {
     let played = false;
     if (state.apiKey && c.ttsVoice && Date.now() >= ttsBlockedUntil) played = await speakTts(clean, c, my);
+    if (played === 'blocked') return;   // 허용 안내를 띄웠다 (기기 음성도 같이 막힌다)
     if (!played && my === speakSeq) played = await speakLocal(clean, c);
+    if (!played && my === speakSeq && !state.settings.muted) {
+      // 두 방법 다 실패: 원인을 조용히 감추지 않는다
+      const why = lastTtsError || lastPlayError || '알 수 없는 이유';
+      console.warn('[소리] 재생 실패:', why);
+      if (Date.now() - lastSoundWarn > 20000) {
+        lastSoundWarn = Date.now();
+        toast('소리가 나오지 않았어요 — ' + why.slice(0, 34));
+      }
+    }
   } catch (e) {
+    console.warn('[소리]', e);
     /* 소리는 실패해도 대화는 이어 간다 */
   } finally {
     if (my === speakSeq) {
       speaking = false;
       setWave('idle');
     }
+  }
+}
+
+/* 목소리 후보를 같은 대사로 차례로 들려준다(키 필요). 귀가 최종 기준이다. */
+async function auditionVoices(c, btn) {
+  if (!state.apiKey) { toast('Gemini 키를 넣으면 목소리 후보를 들을 수 있어요.'); return; }
+  if (speaking) stopSpeaking();
+  const line = '오늘은 바람이 참 좋네요. 밥은 챙겨 드셨어요? 아침에 커피 한잔 했지요.';
+  const list = (c.voiceCandidates && c.voiceCandidates.length ? c.voiceCandidates : [c.ttsVoice]).slice(0, 3);
+  if (btn) { btn.disabled = true; btn.textContent = '목소리 비교 중…'; }
+  try {
+    for (let i = 0; i < list.length; i++) {
+      const v = list[i];
+      toast(`${i + 1}/${list.length} · ${v}${v === c.ttsVoice ? ' (지금 목소리)' : ''}`);
+      const tmp = Object.assign({}, c, { ttsVoice: v, voiceDirection: '' });
+      const blob = await fetchTtsBlob(line, tmp, undefined, false);
+      if (!blob) { toast(`${v} 목소리를 받지 못했어요.`); await sleep(500); continue; }
+      await playBlob(blob);
+      await sleep(350);
+    }
+    toast('어떤 목소리가 어울렸는지 말해 주세요.');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = '목소리 후보 들어보기'; }
   }
 }
 
@@ -887,7 +1141,7 @@ function hideTyping() { const t = document.getElementById('typing'); if (t) t.re
    12. 첫 만남
 --------------------------------------------------------- */
 async function startFirstMeeting(c, st) {
-  const polite = state.settings.speech === 'jondaemal';
+  const polite = isPolite(st);
   const open = st.met ? c.again(polite) : c.opener(polite);
   const msg = { role: 'ai', text: open, ts: Date.now() };
   st.met = true;
@@ -898,8 +1152,32 @@ async function startFirstMeeting(c, st) {
 /* ---------------------------------------------------------
    13. AI 응답
 --------------------------------------------------------- */
-function speechLevelWord() {
-  return state.settings.speech === 'jondaemal' ? '존댓말' : '반말';
+/* 말투: 친구별로 바뀐 말투(st.speech)가 있으면 그것을, 없으면 설정을 따른다.
+   기본은 존댓말로 시작하고, 대화가 몇 번 오간 뒤 친구가 "편하게 말 놓을까?" 하고 묻는다. */
+function effectiveSpeech(st) {
+  return (st && st.speech) || state.settings.speech || 'jondaemal';
+}
+function isPolite(st) { return effectiveSpeech(st) === 'jondaemal'; }
+
+/* "편하게 말해도 돼/존댓말로 해" 같은 말투 요청을 알아본다 (일상 대화의 '편하게'와 헷갈리지 않게 좁게) */
+function speechRequest(text) {
+  const t = String(text || '').replace(/\s+/g, '');
+  if (!t) return null;
+  if (/(존댓말|존대|정중하게)/.test(t)) return 'jondaemal';
+  if (/(반말|말놓|말은편하게|편하게말|편하게하자|친구처럼하자|친구처럼말|말편하게)/.test(t)) return 'banmal';
+  return null;
+}
+/* "편하게 말 놓을까?" 물음에 대한 짧은 대답 (길게 넘기는 엉뚱한 말에는 반응하지 않는다) */
+function speechAnswer(text) {
+  const t = String(text || '').replace(/\s+/g, '');
+  if (!t) return null;
+  const short = t.length <= 16;
+  if (/(지금처럼|그대로해|그대로하자|안할래|안해|싫|아니|됐어|됐어요|말고)/.test(t)) return 'jondaemal';
+  if (short && /(편하게하|말놓|그렇게하자|그렇게해|해봐|좋아|좋지|좋아요|좋습니다|그래|응|어|네|예|오케이|당연|그러자)/.test(t)) return 'banmal';
+  return null;
+}
+function speechLevelWord(st) {
+  return isPolite(st) ? '존댓말' : '반말';
 }
 
 function buildSystem(c, st, flags = {}) {
@@ -913,22 +1191,40 @@ function buildSystem(c, st, flags = {}) {
 - ${named}
 
 [말투 — 가장 중요]
-- 한 번에 1~2문장, 60자 안쪽. 짧게 끊어 말하듯이. 길게 늘어놓지 않는다.
+- 한 번에 1~2문장, 60자 안쪽. 짧게 끊어 말하듯이. 길게 늘어놓지 않는다. 한 문장을 길게 늘이기보다 짧은 두 마디로 끊어 호흡을 만든다.
 - 가볍고 유쾌하게. 웃긴 얘기, 살짝 놀리기, 넉살 좋은 티키타카를 좋아한다. 친구끼리 웃고 떠드는 느낌.
 - 진지하고 무거운 말투 금지. "고민", "인생 이야기", "마음 다스리기", "세상을 겪어 봤다" 같은 상담사·선생님 말투를 쓰지 않는다. 위로도 웃으면서 가볍게 한다.
 - 사용자가 힘든 얘기를 꺼내면 먼저 짧게 받아 주고, 웃음 섞어 한마디만. 해결책을 강요하거나 훈계하지 않는다.
-- "ㅋㅋ", "ㅎㅎ", "아이고", "진짜?", "그치?" 같은 실제 입말을 쓴다. 이모지, 별표, 번호 목록, 마크다운, 괄호 해설은 금지. 음성으로 읽히기 때문에 읽었을 때 자연스러운 구어로 쓴다.
-- ${state.settings.speech === 'jondaemal' ? '존댓말을 쓴다. 딱딱한 존댓말이 아니라 편한 어른의 존댓말. 성격 설명에 반말 예시가 있어도 이 모드에서는 존댓말로 바꿔 말한다.' : '편한 반말을 쓴다. 친한 친구끼리 쓰는 자연스러운 반말.'}
-- 질문은 한 번에 하나만, 가볍게. 취조하듯 캐묻지 않는다.
+- "ㅋㅋ", "ㅎㅎ"는 한 답변에 많아야 한 번. 그것보다 "아이고", "허허", "진짜?", "그치?" 같은 입말과 짧은 감탄사로 웃음을 표현한다. 이모지, 별표, 번호 목록, 마크다운, 괄호 해설은 금지. 음성으로 읽히기 때문에 읽었을 때 자연스러운 구어로 쓴다.
+- 숫자·금액·날짜는 한글로 풀어 쓴다(3 → 세 개, 10,000원 → 만 원, 2시 → 두 시).
+- 너의 입말 버릇: ${(c.tic || []).join(' / ')} — 이 중 하나둘을 가끔, 자연스럽게 섞는다. 매번 쓰지는 않는다.
+- 사용자를 부를 때 "니가", "네가"를 쓰지 않는다. 반말이면 "너"나 이름을, 존댓말이면 부르지 않고 존칭으로 자연스럽게 넘긴다.
+- ${isPolite(st)
+    ? '존댓말을 쓴다. 딱딱한 존댓말이 아니라 편한 어른의 존댓말. 성격 설명에 반말 예시가 있어도 이 모드에서는 존댓말로 바꿔 말한다. 반말은 아직 쓰지 않는다.'
+    : '편한 반말을 쓴다. 친한 친구끼리 쓰는 자연스러운 반말이다. 그래도 예의는 지켜서 거칠게 들리지 않게 한다.'}
+- 질문은 세 번에 한 번 정도만 한다. 나머지는 맞장구, 짧은 자기 이야기, 감탄으로 끝내라. 매번 질문으로 끝내면 취조처럼 들린다.
 
 [대화 태도]
-- 들어주기만 하지 말고, 한 번 받아 준 뒤 네가 먼저 가벼운 질문이나 농담, 근황을 꺼내 대화를 끌고 간다.
+- 들어주기만 하지 말고, 한 번 받아 준 뒤 네가 먼저 가벼운 이야기나 농담, 근황을 꺼내 대화를 끌고 간다.
 - 네가 좋아하는 화제: ${c.topics}
 - 대화 기록에 없는 일을 기억하는 척하지 않는다.
 - 의료·법률·돈 문제는 단정하지 말고 병원이나 전문가를 권한다. 위험한 선택은 말리되 훈계하지 않는다.
 
 [지금]
 - ${nowLabel()}. 시간대에 맞는 말을 가볍게 섞어라.`;
+
+  if (flags.justSwitched) {
+    s += `
+
+[말투 변경]
+사용자가 방금 말투를 바꿔 달라고 했다. 한 마디로 가볍게 받아 주고("그래, 편하게 하자" 또는 "그럼 지금처럼 예의 갖춰서 할게요"), 그대로 대화를 이어 간다. 길게 설명하지 않는다.`;
+  }
+  if (flags.offerSpeech && isPolite(st)) {
+    s += `
+
+[말 놓기 제안 — 이번 답변에서 한 번만]
+대화가 꾀 익었다. 답변 끝에 "우리 이제 편하게 말 놓을까? 싫으면 지금처럼 해도 돼" 취지로 가볍게 한 번 물어봐라. 강요하거나 길게 설명하지 말고, 대답은 다음 턴에 들으면 된다.`;
+  }
 
   if (g) {
     s += `
@@ -1167,32 +1463,60 @@ function demoReply(c, st, userText) {
 /* ---------------------------------------------------------
    15. 응답 파이프라인
 --------------------------------------------------------- */
-function extractName(text) {
-  const src = String(text).trim();
-  let t = src;
-  const quoted = src.match(/["'“”‘’]([^"'“”‘’]{1,14})["'“”‘’]/);
-  if (quoted) {
-    t = quoted[1];
-  } else {
-    t = t.replace(/^(나는|내가|그냥|이름은|이름을|너는|너의|네가|내\s*이름은)\s+/, '');
-    for (let pass = 0; pass < 2; pass++) {
-      t = t.replace(/\s*(할게|할래|할거야|하자|부를게|부를래|불러|불러줄게|좋아|어때|로\s*하자|로\s*할게|라고\s*해)\s*$/, '');
-      t = t.replace(/\s*(이라고|라고|이란|이라는|이야|예요|이에요|입니다)\s*$/, '');
-    }
+/* 이름 짓기 입력 분류: 이름 후보 / 맡기기·되물음 / 그 밖의 말
+   "뭐가 좋을까" 같은 되물음을 이름으로 오인하지 않는 것이 핵심이다. */
+function classifyNamingInput(text) {
+  const src = String(text || '').trim();
+  const compact = src.replace(/\s+/g, '');
+  if (!compact) return { type: 'chat' };
+
+  // 1) 명시적으로 이름을 말한 경우를 먼저 잡는다
+  const explicit =
+    src.match(/이름은\s*["'“”‘’]?([가-힣A-Za-z0-9]{1,8}?)(?:으로|로|이야|예요|입니다|\s|$)/) ||
+    src.match(/([가-힣A-Za-z0-9]{1,8}?)(?:이라고|라고)\s*(?:불러|하자|해)/) ||
+    src.match(/([가-힣A-Za-z0-9]{1,8})(?:으로|로)\s*(?:하자|할게|정하자|불러)/) ||
+    src.match(/["'“”‘’]([^"'“”‘’]{1,8})["'“”‘’]/);
+  if (explicit && isPlausibleName(explicit[1])) return { type: 'name', name: explicit[1].trim() };
+
+  // 2) 되물음·맡기기: 이름을 정해 달라는 뜻이지 이름 자체가 아니다
+  if (/(뭐가좋|뭐라고하지|뭐로하지|어떻게하지|추천|골라줘|골라봐|정해줘|지어줘|지어봐|생각이안나|생각안나|모르겠|몰라|아무거나|글쎄|니가알아서|네가알아서|알아서해)/.test(compact)) {
+    return { type: 'delegate' };
+  }
+
+  // 3) 인사·질문·일상 문장은 이름이 아니다
+  if (/[?？]$/.test(src) || /(까요|을까|ㄹ까|어때|좋을까|할까)$/.test(compact)) return { type: 'chat' };
+  if (/^(안녕|반가워|반갑|하이|여보세요|어이|저기요)/.test(compact)) return { type: 'chat' };
+  if (/^(응|어|음|그래|좋아|네|예|아니|그냥|그래좋아|응좋아|네좋아요)$/.test(compact)) return { type: 'chat' };
+
+  // 4) 짧은 한 단어(또는 "커피 언니" 같은 두 단어 별명)만 이름 후보로 본다
+  let t = src.replace(/^(나는|내가|그냥|너는|너의|네가)\s+/, '');
+  for (let pass = 0; pass < 2; pass++) {
+    t = t.replace(/\s*(할게|할래|할거야|하자|부를게|부를래|불러|불러줄게|좋아|어때|로\s*하자|로\s*할게|라고\s*해)\s*$/, '');
+    t = t.replace(/\s*(이라고|라고|이란|이라는|이야|예요|이에요|입니다|이다)\s*$/, '');
   }
   t = t.replace(/^[\s"'“”‘’.!?~]+/, '').replace(/[\s"'“”‘’.!?~]+$/, '').trim();
-  if (!t) return null;
-  if (t.length > 12) {
-    const toks = t.split(/\s+/).filter(Boolean);
-    if (toks.length <= 2) return null;
-    t = toks.slice(-2).join(' ');
-    if (t.length > 12) return null;
+  if (isPlausibleName(t)) return { type: 'name', name: t };
+  return { type: 'chat' };
+}
+function isPlausibleName(t) {
+  if (!t) return false;
+  const toks = String(t).trim().split(/\s+/).filter(Boolean);
+  if (toks.length === 1) {
+    if (/^(응|어|음|그래|좋아|네|예|아니|그냥|안녕)$/.test(toks[0])) return false;
+    return toks[0].length >= 1 && toks[0].length <= 8 && !/(해요|했어|입니다|예요|좋네|좋다|싶어|먹었|왔어|간다|하자)$/.test(toks[0]);
   }
-  if (/^(몰라|아무거나|그냥)$/.test(t)) return null;
-  return t;
+  if (toks.length === 2) {
+    // "커피 언니", "동네 형" 같은 별명만 허용
+    return toks.join('').length <= 8 && /(언니|오빠|형|누나|이모|삼촌|친구|선생|사장)$/.test(toks[1]);
+  }
+  return false;
+}
+function extractName(text) {
+  const r = classifyNamingInput(text);
+  return r.type === 'name' ? r.name : null;
 }
 function isNamingDelegation(text) {
-  return /(몰라|정해\s*줘|정해줘|아무거나|니가\s*지어|네가\s*지어|생각해\s*줘|추천해)/.test(text);
+  return classifyNamingInput(text).type === 'delegate';
 }
 
 async function send(text) {
@@ -1211,26 +1535,69 @@ async function send(text) {
   el.input.value = '';
 
   pushMsg({ role: 'user', text: clean, ts: Date.now() });
+  st.turns = (st.turns || 0) + 1;
+
+  // 말투 요청("편하게 말해", "존댓말로 해")은 이름 짓기보다 먼저 받아 준다
+  const askedSpeech = speechRequest(clean);
+  let justSwitched = false;
+  if (askedSpeech) {
+    const before = effectiveSpeech(st);
+    st.speech = askedSpeech;
+    st.speechAsked = true;
+    st.offeredSpeech = false;
+    justSwitched = before !== askedSpeech;
+  } else if (st.offeredSpeech && isPolite(st)) {
+    // 아까 "편하게 말 놓을까?" 물음에 대한 대답
+    st.offeredSpeech = false;
+    const ans = speechAnswer(clean);
+    if (ans) { st.speech = ans; st.speechAsked = true; justSwitched = true; }
+  }
+
+  // 이름 정정·변경: 한 번 정해진 이름도 대화로 고칠 수 있어야 한다
+  if (st.name && (st.stage === 'explain' || st.stage === 'done')) {
+    const rename =
+      clean.match(/이름(?:은|을)\s*([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)?\s*(?:바꿔|할게|하자|해줘|정해)/) ||
+      clean.match(/([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)\s*이름\s*(?:바꿔|정해)/);
+    if (rename && isPlausibleName(rename[1]) && rename[1] !== st.name) {
+      st.name = rename[1];
+      st.stage = 'explain';
+      updateStageName();
+      el.stage.classList.add('has-name');
+    } else if (/(그건|그거)\s*이름\s*아니|이름\s*아니야|잘못\s*지었|이름\s*다시/.test(clean)) {
+      st.name = '';
+      st.stage = 'ask';
+      updateStageName();
+      el.stage.classList.remove('has-name');
+      const polite = isPolite(st);
+      await replyWithLocal(c, polite
+        ? '아 ㅋㅋ 알겠어요, 그건 취소! 그럼 뭐라고 불러 주실래요? 후보가 필요하면 추천해 달라고 하세요.'
+        : '아 ㅋㅋ 알겠어, 그건 취소! 그럼 뭐라고 불러줄래? 후보 필요하면 추천해 달라고 해 봐.');
+      save();
+      return;
+    }
+  }
 
   // 이름 짓기 단계 처리
   let stageBefore = st.stage;
   let justNamed = false;
   if (st.stage === 'ask') {
-    if (isNamingDelegation(clean)) {
+    const naming = classifyNamingInput(clean);
+    if (naming.type === 'delegate') {
+      // "뭐가 좋을까?" 같은 되물음은 이름이 아니라 후보를 던져 달라는 뜻
       st.stage = 'naming';
+    } else if (naming.type === 'name') {
+      st.name = naming.name;
+      st.stage = 'explain';
+      updateStageName();
+      el.stage.classList.add('has-name');
     } else {
-      const nm = extractName(clean);
-      if (nm) {
-        st.name = nm;
-        st.stage = 'explain';
-        updateStageName();
-        el.stage.classList.add('has-name');
-      } else {
-        st.stage = 'ask';
-        // 이름을 못 알아들었을 때
-        await replyWithLocal(c, `아 ㅋㅋ 그 얘기도 좋은데, 나 아직 이름이 없잖아. 뭐라고 불러줄래? 니가 부르고 싶은 대로!`);
-        return;
-      }
+      st.stage = 'ask';
+      // 인사나 일상 얘기면 이름으로 오인하지 않고 가볍게 받아 준 뒤 다시 묻는다
+      const polite = isPolite(st);
+      await replyWithLocal(c, polite
+        ? '아 ㅋㅋ 그 얘기도 좋은데, 저 아직 이름이 없잖아요. 뭐라고 불러 주실래요? 부르고 싶은 대로요!'
+        : '아 ㅋㅋ 그 얘기도 좋은데, 나 아직 이름이 없잖아. 뭐라고 불러줄래? 부르고 싶은 대로!');
+      return;
     }
   } else if (st.stage === 'explain') {
     st.stage = 'done';
@@ -1241,7 +1608,25 @@ async function send(text) {
     const quoted = (lastAi?.text.match(/["'“”‘’]([^"'“”‘’]{1,10})["'“”‘’]/g) || [])
       .map((x) => x.replace(/["'“”‘’]/g, '').trim()).filter(Boolean);
     let nm = quoted.find((n) => clean.includes(n)) || null;
-    if (!nm) nm = extractName(clean.replace(/(첫|두|1|2)\s*번째?/g, '').trim()) || null;
+    // "첫 번째", "두 번째", "1번", "2번"으로 고른 경우
+    if (!nm && quoted.length) {
+      if (/(첫|1\s*번|앞)/.test(clean)) nm = quoted[0];
+      else if (/(두|2\s*번|뒤)/.test(clean)) nm = quoted[1] || quoted[0];
+    }
+    if (!nm) {
+      const naming = classifyNamingInput(clean);
+      if (naming.type === 'name') nm = naming.name;
+      else if (naming.type === 'chat' && !/(다른|별로|싫|아니)/.test(clean)) {
+        // 후보와 상관없는 말이면 이름으로 오인하지 않고 다시 고르게 한다
+        const polite = isPolite(st);
+        const opts = quoted.length ? quoted.map((n) => `"${n}"`).join('이랑 ') : '아까 말한 후보';
+        await replyWithLocal(c, polite
+          ? `아 ㅋㅋ 그 얘기도 좋은데, 이름부터 정해요. ${opts} 중에 골라 주시거나, 다른 이름이 있으면 말해 주세요!`
+          : `아 ㅋㅋ 그 얘기도 좋은데, 이름부터 정하자. ${opts} 중에 골라 보거나, 다른 이름 있으면 말해 봐!`);
+        return;
+      }
+      // delegate·"다른 거"면 naming 단계에 머물러 새 후보를 던진다
+    }
     if (nm) {
       st.name = nm;
       st.stage = 'explain';
@@ -1250,7 +1635,15 @@ async function send(text) {
     }
   }
 
-  await respond(c, st, clean, null, { justNamed });
+  // 대화가 몇 번 오간 뒤, 아직 반말로 바꾸지 않았으면 한 번 "편하게 말 놓을까?" 하고 묻는다
+  let offerSpeech = false;
+  if (!st.speechAsked && isPolite(st) && (st.turns || 0) >= 3 && st.stage === 'done') {
+    st.speechAsked = true;
+    st.offeredSpeech = true;
+    offerSpeech = true;
+  }
+
+  await respond(c, st, clean, null, { justNamed, offerSpeech, justSwitched });
   save();
 }
 
@@ -1282,7 +1675,7 @@ async function respond(c, st, userText, hidden, flags = {}) {
         turns = demoGroup(c, g, st, userText, !!hidden);
       } else {
         let txt;
-        const polite = state.settings.speech === 'jondaemal';
+        const polite = isPolite(st);
         if (st.stage === 'explain' && st.name) {
           txt = polite
             ? `오, ${st.name}? 괜찮네요! 근데 왜 그 이름으로 지으셨어요? 제 이름이니까 뜻은 알고 불려야죠 ㅋㅋ`
@@ -1519,7 +1912,7 @@ function openKeyModal(firstRun) {
   openModal('Gemini API 키', `
     <div class="note-box">
       <b>이 테스트 앱은 실제 AI와 대화합니다.</b><br />
-      Google AI Studio에서 무료 키를 만들어 붙여 넣으면 바로 대화가 됩니다. 키는 <b>이 브라우저(localStorage)에만</b> 저장되고, 대화할 때 Google 서버로만 전송됩니다. 코드에는 들어 있지 않습니다.
+      Google AI Studio에서 무료로 만드는 '열쇠' 같은 것입니다. 만들어서 아래 칸에 붙여 넣으면 바로 대화가 됩니다. 이 열쇠는 <b>지금 쓰는 이 기기에만</b> 저장되고, 대화할 때 Google 서버로만 전송됩니다.
     </div>
     <div class="field">
       <label for="key-input">API 키</label>
@@ -1595,10 +1988,10 @@ function openSettings() {
     <div class="field">
       <span class="lab">말투</span>
       <div class="seg" id="seg-speech">
+        <button data-speech="jondaemal" class="${s.speech === 'jondaemal' ? 'on' : ''}">존댓말 (처음엔 이렇게)</button>
         <button data-speech="banmal" class="${s.speech === 'banmal' ? 'on' : ''}">반말 (친구처럼)</button>
-        <button data-speech="jondaemal" class="${s.speech === 'jondaemal' ? 'on' : ''}">존댓말 (정중하게)</button>
       </div>
-      <p class="hint">다음 대화부터 적용됩니다.</p>
+      <p class="hint">처음에는 존댓말로 이야기하고, 대화가 꾀 익으면 친구가 "우리 이제 편하게 말 놓을까?" 하고 한 번 묻습니다. 한 친구와 말투를 바꿔도 다른 친구에게는 그대로입니다.</p>
     </div>
 
     <div class="field">
@@ -1609,8 +2002,11 @@ function openSettings() {
       </select>
       <div class="row-btns">
         <button class="btn ghost" id="btn-test-voice">미리 듣기</button>
+        <button class="btn ghost" id="btn-audition">목소리 후보 들어보기</button>
       </div>
       <p class="hint">${state.apiKey ? '지금은 Gemini 실제 목소리로 읽습니다. 친구마다 목소리가 다르고, 아래 선택은 대신 읽을 때만 쓰여요.' : (ko.length ? `이 기기의 한국어 음성 ${ko.length}개를 찾았어요. 키를 넣으면 Gemini 실제 목소리로 읽습니다.` : '이 브라우저에서 한국어 음성을 찾지 못했어요. 키를 넣으면 Gemini 실제 목소리로 읽습니다.')}</p>
+      ${state.apiKey ? `<p class="hint">"목소리 후보 들어보기"를 누르면 이 친구에게 어울릴 목소리 세 개를 같은 대사로 차례로 들려 드려요. 마음에 드는 걸 말해 주세요.</p>` : ''}
+      ${(lastTtsError || lastPlayError) ? `<p class="hint">마지막 소리 상태: ${esc((lastTtsError || lastPlayError).slice(0, 120))}</p>` : ''}
     </div>
 
     <div class="field">
@@ -1628,6 +2024,9 @@ function openSettings() {
       <div class="row-btns">
         <button class="btn ghost" id="btn-key-open">${state.apiKey ? '키 바꾸기' : '키 넣기'}</button>
       </div>
+      <div class="row-btns">
+        <button class="btn ghost" id="btn-sound-test">소리 테스트</button>
+      </div>
     </div>
 
     <div class="field">
@@ -1642,7 +2041,10 @@ function openSettings() {
     <p class="fine">내 AI친구 주선자 · 테스트 빌드. 음성 인식은 크롬(안드로이드/PC)에서 가장 잘 됩니다.</p>
   `, (body) => {
     body.querySelectorAll('#seg-speech button').forEach((b) => b.addEventListener('click', () => {
-      state.settings.speech = b.dataset.speech; save();
+      state.settings.speech = b.dataset.speech;
+      // 친구별로 바꿔 둔 말투도 함께 되돌려 설정을 따른다
+      Object.values(state.chars).forEach((c) => { if (c) c.speech = null; });
+      save();
       body.querySelectorAll('#seg-speech button').forEach((x) => x.classList.toggle('on', x === b));
       toast(b.dataset.speech === 'banmal' ? '반말로 이야기할게요.' : '존댓말로 이야기할게요.');
     }));
@@ -1655,7 +2057,19 @@ function openSettings() {
     });
     body.querySelector('#btn-test-voice').addEventListener('click', async () => {
       const c = byId(currentId) || CHARS[0];
+      unlockAudio(true);
       await speak(`안녕, 나는 ${charState(c.id).name || c.title}이야. 이 목소리 어때?`, c);
+    });
+    const audi = body.querySelector('#btn-audition');
+    if (audi) audi.addEventListener('click', async () => {
+      const c = byId(currentId) || CHARS[0];
+      unlockAudio(true);
+      await auditionVoices(c, audi);
+    });
+    body.querySelector('#btn-sound-test').addEventListener('click', async () => {
+      unlockAudio(true);
+      const c = byId(currentId) || CHARS[0];
+      await speak('소리가 잘 들리면 이 문장이 또렷하게 들릴 거예요. 하나, 둘, 셋.', c);
     });
     body.querySelector('#btn-key-open').addEventListener('click', () => { closeModal(); setTimeout(() => openKeyModal(false), 120); });
     body.querySelector('#btn-clear-chat').addEventListener('click', () => {
@@ -1721,7 +2135,7 @@ el.mute.addEventListener('click', () => {
   el.mute.setAttribute('aria-checked', String(on));
   save();
   if (state.settings.muted) { stopSpeaking(); toast('소리를 껐어요. 글자로만 볼게요.'); }
-  else toast('소리를 켰어요.');
+  else { unlockAudio(true); toast('소리를 켰어요.'); }
 });
 
 el.form.addEventListener('submit', (e) => {
