@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#17110c" />
+<title>내 AI친구 주선자 · 대화 테스트</title>
+<meta name="description" content="중년 말동무 AI 친구 6명과 실제 음성으로 대화해 보는 테스트 웹앱. 이름은 당신이 지어 줍니다." />
+<link rel="stylesheet" href="app.css" />
+</head>
+<body data-theme="home">
+
+<div class="app-bg" id="app-bg" aria-hidden="true"></div>
+
+<div id="app" class="app">
+
+  <!-- ================= 첫 화면 : 친구 선택 ================= -->
+  <section id="screen-home" class="screen is-active" aria-label="친구 선택">
+    <header class="home-head">
+      <div class="brand">
+        <span class="brand-mark">내 AI친구</span>
+        <span class="brand-sub">주선자</span>
+        <span class="pill-test">TEST</span>
+      </div>
+      <button class="icon-btn" id="btn-settings-home" aria-label="설정 열기">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Zm8.4-2.1c.05-.46.05-.94 0-1.4l2-1.55-1.9-3.3-2.36.95a7.6 7.6 0 0 0-1.22-.7L16.5 4h-3.8l-.42 2.4c-.43.18-.83.42-1.2.7L8.72 6.15l-1.9 3.3 2 1.55a7.1 7.1 0 0 0 0 1.4l-2 1.55 1.9 3.3 2.36-.95c.37.28.77.52 1.2.7l.42 2.4h3.8l.42-2.4c.43-.18.83-.42 1.2-.7l2.36.95 1.9-3.3-2-1.55Z"/></svg>
+      </button>
+    </header>
+
+    <div class="home-intro">
+      <p class="greet" id="home-greet">안녕하세요</p>
+      <h1 class="home-title">오늘은, 누구랑<br />이야기해 볼까요?</h1>
+      <p class="home-sub">친구를 고르면 <b>먼저 말을 걸어옵니다.</b><br />이름은 아직 없어요 — 당신이 지어 주세요.</p>
+    </div>
+
+    <div class="friend-grid" id="friend-grid"><!-- 카드 렌더 --></div>
+
+    <div class="home-foot">
+      <div class="key-banner" id="key-banner" hidden>
+        <div>
+          <b>지금은 미리보기 모드</b>
+          <p>Gemini 키를 넣으면 진짜 AI 대화가 됩니다.</p>
+        </div>
+        <button class="btn-key" id="btn-open-key">키 넣기</button>
+      </div>
+      <p class="foot-note">
+        음성은 기기에서 바로 읽어 줍니다. 대화 내용·키는 <b>이 브라우저에만</b> 저장됩니다.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 대화 화면 ================= -->
+  <section id="screen-chat" class="screen" aria-label="대화">
+    <header class="chat-head">
+      <button class="back" id="btn-back" aria-label="친구 바꾸기">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M15.4 5.4 8.8 12l6.6 6.6 1.4-1.4-5.2-5.2 5.2-5.2-1.4-1.4Z"/></svg>
+      </button>
+      <div class="chat-id">
+        <img id="chat-avatar" alt="" />
+        <div class="chat-id-txt">
+          <b id="chat-name">친구</b>
+          <small id="chat-status">연결 중</small>
+        </div>
+      </div>
+      <button class="icon-btn" id="btn-settings-chat" aria-label="설정 열기">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Zm8.4-2.1c.05-.46.05-.94 0-1.4l2-1.55-1.9-3.3-2.36.95a7.6 7.6 0 0 0-1.22-.7L16.5 4h-3.8l-.42 2.4c-.43.18-.83.42-1.2.7L8.72 6.15l-1.9 3.3 2 1.55a7.1 7.1 0 0 0 0 1.4l-2 1.55 1.9 3.3 2.36-.95c.37.28.77.52 1.2.7l.42 2.4h3.8l.42-2.4c.43-.18.83-.42 1.2-.7l2.36.95 1.9-3.3-2-1.55Z"/></svg>
+      </button>
+    </header>
+
+    <div class="stage" id="stage">
+      <div class="portrait-wrap">
+        <img class="stage-img" id="stage-img" alt="" />
+        <div class="stage-glow" aria-hidden="true"></div>
+        <div class="stage-name" id="stage-name-tag"></div>
+      </div>
+      <div class="wave" id="wave" data-state="idle" aria-hidden="true"></div>
+      <p class="caption" id="caption">말을 걸어 보세요</p>
+    </div>
+
+    <div class="chat-log" id="chat-log" role="log" aria-live="polite"></div>
+
+    <div class="dock">
+      <div class="dock-row">
+        <button class="mic" id="btn-mic" aria-label="말하기 시작">
+          <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5.3-3a5.3 5.3 0 0 1-10.6 0H5a7 7 0 0 0 6 6.9V22h2v-3.1A7 7 0 0 0 19 12h-1.7Z"/></svg>
+          <span class="mic-label" id="mic-label">말하기</span>
+        </button>
+
+        <div class="dock-side">
+          <div class="toggle-line">
+            <button class="toggle" id="btn-handsfree" role="switch" aria-checked="true">
+              <span class="knob"></span>
+            </button>
+            <label for="btn-handsfree">연속 대화<small>라디오처럼 계속</small></label>
+          </div>
+          <div class="toggle-line">
+            <button class="toggle" id="btn-mute" role="switch" aria-checked="false">
+              <span class="knob"></span>
+            </button>
+            <label for="btn-mute">소리<small>음성으로 듣기</small></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="invite-row">
+        <button class="soft-btn" id="btn-invite">
+          <span class="dots" aria-hidden="true">＋</span> 친구 한 명 더 부르기
+        </button>
+      </div>
+
+      <form class="type-row" id="type-form" autocomplete="off">
+        <input id="type-input" type="text" placeholder="글로 써도 돼요" aria-label="메시지 입력" enterkeyhint="send" />
+        <button class="send" type="submit" aria-label="보내기">
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M3 20.5 21 12 3 3.5v6.6l12 1.9-12 1.9v6.6Z"/></svg>
+        </button>
+      </form>
+    </div>
+  </section>
+</div>
+
+<!-- 토스트 -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 모달 -->
+<div class="modal-root" id="modal-root" hidden>
+  <div class="modal-veil" id="modal-veil"></div>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <h2 id="modal-title">설정</h2>
+      <button class="icon-btn" id="modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
