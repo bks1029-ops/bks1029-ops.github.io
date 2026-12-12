@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>check</title></head>
+<body style="font:14px monospace;white-space:pre-wrap"><pre id="out">checking…</pre>
+<script>
+const out = document.getElementById('out');
+const lines = [];
+fetch('_new-app.js?v=' + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
+  let ok = true;
+  try { new Function(t); lines.push('SYNTAX OK'); }
+  catch (e) { ok = false; lines.push('SYNTAX ERROR: ' + e.message); }
+  lines.push('bytes=' + t.length);
+  lines.push('thinkingConfigInBody=' + (/thinkingConfig\s*:/.test(t) ? 'YES-BAD' : 'no'));
+  lines.push('ttsVoice=' + ((t.match(/ttsVoice:/g) || []).length));
+  lines.push('ttsModel=' + t.indexOf('gemini-2.5-flash-preview-tts'));
+  lines.push('popstate=' + t.indexOf("addEventListener('popstate'"));
+  lines.push('hashKey=' + t.indexOf('readKeyFromHash'));
+  out.textContent = lines.join('\n');
+  document.title = ok ? 'CHECK-OK' : 'CHECK-FAIL';
+}).catch(function (e) { out.textContent = 'FETCH ERROR ' + e; document.title = 'CHECK-FAIL'; });
+</script>
+</body></html>
