@@ -957,9 +957,9 @@ async function respond(c, st, userText, hidden) {
   el.chatStatus.textContent = '생각 중…';
   showTyping();
   const g = st.group ? byId(st.group) : null;
+  let turns = [];
 
   try {
-    let turns;
     if (state.apiKey) {
       const system = buildSystem(c, st);
       const contents = buildContents(st, hidden ? null : userText);
@@ -1001,6 +1001,9 @@ async function respond(c, st, userText, hidden) {
   }
 
   hideTyping();
+  if (!turns.length) {
+    turns = [{ role: 'ai', speakerId: c.id, text: demoReply(c, st, userText || '') }];
+  }
   // 말풍선으로 쌓기
   turns.forEach((t) => {
     pushMsg({
