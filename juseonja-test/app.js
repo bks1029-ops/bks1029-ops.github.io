@@ -1685,7 +1685,7 @@ function openSettings() {
 --------------------------------------------------------- */
 $('#btn-settings-home').addEventListener('click', openSettings);
 $('#btn-settings-chat').addEventListener('click', openSettings);
-$('#btn-back').addEventListener('click', backHome);
+$('#btn-back').addEventListener('click', () => backHome());
 $('#btn-open-key').addEventListener('click', () => openKeyModal(false));
 el.invite.addEventListener('click', openInvite);
 
