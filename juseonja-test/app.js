@@ -399,8 +399,10 @@ function speak(text, c) {
 
       speaking = true;
       setWave('speaking');
+      let started = false;
       try { window.speechSynthesis.resume(); } catch (e) {}
       window.speechSynthesis.speak(u);
+      setTimeout(() => { if (!started) finish(); }, 4200);
 
       // 소리가 실제로 시작되지 않는 환경(자동재생 차단·음성 엔진 없음)에서는 빨리 넘어간다
       setTimeout(() => {
@@ -409,7 +411,7 @@ function speak(text, c) {
         } catch (e) { finish(); }
       }, 1300);
 
-      u.onstart = () => { speaking = true; setWave('speaking'); };
+      u.onstart = () => { started = true; speaking = true; setWave('speaking'); };
       u.onend = () => { clearTimeout(guard); finish(); };
       // 취소되면 즉시 정리
       u.onerror = () => { clearTimeout(guard); finish(); };
@@ -589,6 +591,7 @@ async function openChat(id) {
   el.chatName.textContent = st.name || c.title;
   el.chatStatus.textContent = `${c.lounge} · ${c.tone.split(' · ')[0]}`;
   updateStageName();
+  updateInviteBtn();
   el.log.innerHTML = '';
   el.stage.classList.toggle('compact', st.history.length > 2);
   el.stage.classList.toggle('has-name', !!st.name);
