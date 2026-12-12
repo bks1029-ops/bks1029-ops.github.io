@@ -1165,6 +1165,8 @@ function speechRequest(text) {
   if (!t) return null;
   if (/(존댓말|존대|정중하게)/.test(t)) return 'jondaemal';
   if (/(반말|말놓|말은편하게|편하게말|편하게하자|친구처럼하자|친구처럼말|말편하게)/.test(t)) return 'banmal';
+  // "편하게 해" 정도의 짧은 요청
+  if (t.length <= 12 && /^(그냥|좋아|그래|응|어)?(편하게|편하게해|편하게해줘|편하게하자)$/.test(t)) return 'banmal';
   return null;
 }
 /* "편하게 말 놓을까?" 물음에 대한 짧은 대답 (길게 넘기는 엉뚱한 말에는 반응하지 않는다) */
@@ -1173,7 +1175,7 @@ function speechAnswer(text) {
   if (!t) return null;
   const short = t.length <= 16;
   if (/(지금처럼|그대로해|그대로하자|안할래|안해|싫|아니|됐어|됐어요|말고)/.test(t)) return 'jondaemal';
-  if (short && /(편하게하|말놓|그렇게하자|그렇게해|해봐|좋아|좋지|좋아요|좋습니다|그래|응|어|네|예|오케이|당연|그러자)/.test(t)) return 'banmal';
+  if (short && /(편하게|말놓|그렇게하자|그렇게해|해봐|좋아|좋지|좋아요|좋습니다|그래|응|어|네|예|오케이|당연|그러자)/.test(t)) return 'banmal';
   return null;
 }
 function speechLevelWord(st) {
@@ -1637,7 +1639,7 @@ async function send(text) {
 
   // 대화가 몇 번 오간 뒤, 아직 반말로 바꾸지 않았으면 한 번 "편하게 말 놓을까?" 하고 묻는다
   let offerSpeech = false;
-  if (!st.speechAsked && isPolite(st) && (st.turns || 0) >= 3 && st.stage === 'done') {
+  if (!st.speechAsked && isPolite(st) && (st.turns || 0) >= 4 && st.stage === 'done') {
     st.speechAsked = true;
     st.offeredSpeech = true;
     offerSpeech = true;
@@ -1687,6 +1689,9 @@ async function respond(c, st, userText, hidden, flags = {}) {
         } else {
           txt = demoReply(c, st, userText);
         }
+        // 미리보기에서도 말투 전환 흐름이 보이게
+        if (flags.justSwitched) txt = (isPolite(st) ? '그럼 지금처럼 예의 갖춰서 할게요. ' : '그래, 이제 편하게 하자. ') + txt;
+        if (flags.offerSpeech) txt += (isPolite(st) ? ' 우리 이제 편하게 말 놓을까? 싫으면 지금처럼 해도 돼.' : '');
         turns = [{ role: 'ai', speakerId: c.id, text: txt }];
       }
     }
