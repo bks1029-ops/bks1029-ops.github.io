@@ -11,6 +11,7 @@
 const CHARS = [
   {
     id: 'm1', theme: 'm1',
+    nick: '형님',
     title: '백발 꽃중년', lounge: '위스키 바', gender: 'male',
     tone: '저음 중후 · 여유로운 형님',
     desc: '한잔 걸치며 인생 얘기. 말수가 적어도 묵직하게 받아 줍니다.',
@@ -30,6 +31,7 @@ const CHARS = [
   },
   {
     id: 'm2', theme: 'm2',
+    nick: '선한 친구',
     title: '단정한 40대 후반', lounge: '네이비 라운지', gender: 'male',
     tone: '차분하고 지적 · 꼼꼼히 챙김',
     desc: '잘 들어주고 하나하나 짚어 주는 타입. 말끝이 따뜻합니다.',
@@ -49,6 +51,7 @@ const CHARS = [
   },
   {
     id: 'm3', theme: 'm3',
+    nick: '동네 형',
     title: '듬직한 50대 초반', lounge: '우드 카페', gender: 'male',
     tone: '호탕하고 털털 · 유쾌한 동네 형',
     desc: '툭툭 던지는 입담. 웃다 보면 어느새 고민이 풀립니다.',
@@ -68,6 +71,7 @@ const CHARS = [
   },
   {
     id: 'f1', theme: 'f1',
+    nick: '카페 친구',
     title: '따뜻한 카페 친구', lounge: '크림 카페', gender: 'female',
     tone: '다정하고 포근 · 공감 단짝',
     desc: '맞장구 대신 마음을 먼저 만져 줍니다. 말하다 보면 마음이 풀려요.',
@@ -87,6 +91,7 @@ const CHARS = [
   },
   {
     id: 'f2', theme: 'f2',
+    nick: '와인 친구',
     title: '세련된 40대 후반', lounge: '와인 라운지', gender: 'female',
     tone: '또렷하고 재치 · 티키타카',
     desc: '받아치는 맛이 있습니다. 웃고 떠들다 보면 기분이 확 풀립니다.',
@@ -106,6 +111,7 @@ const CHARS = [
   },
   {
     id: 'f3', theme: 'f3',
+    nick: '찻집 친구',
     title: '온화한 50대 초반', lounge: '햇살 찻집', gender: 'female',
     tone: '부드럽고 따뜻 · 편안한 위로',
     desc: '차 한잔 내어 놓고 천천히 들어 줍니다. 함께 있으면 마음이 놓여요.',
@@ -250,6 +256,18 @@ function josaWa(name) {
   if (code < 0xAC00 || code > 0xD7A3) return '와';
   return ((code - 0xAC00) % 28 === 0) ? '와' : '과';
 }
+function josaIga(name) {
+  const t = String(name || '').trim();
+  if (!t) return '가';
+  const code = t.charCodeAt(t.length - 1);
+  if (code < 0xAC00 || code > 0xD7A3) return '가';
+  return ((code - 0xAC00) % 28 === 0) ? '가' : '이';
+}
+function partnerLabel(g) {
+  if (!g) return '친구';
+  const st = state.chars[g.id];
+  return (st && st.name) || g.nick || g.title;
+}
 function displayName(c, st) { return st?.name || '이름 없는 친구'; }
 
 /* ---------------------------------------------------------
@@ -262,7 +280,7 @@ function renderHome() {
     const named = st && st.name;
     const talked = st && st.history && st.history.length > 1;
     return `
-      <button class="friend-card" data-open="${c.id}" aria-label="${esc(c.title)} 친구와 대화 시작">
+      <button class="friend-card" data-open="${c.id}" aria-label="${esc(named || c.title)} — 대화 시작">
         <div class="photo">
           <span class="lounge">${esc(c.lounge)}</span>
           <img src="assets/portrait_${c.id}.jpg" alt="${esc(named || c.title)}" loading="lazy" />
@@ -628,7 +646,7 @@ function renderMsg(m, animate = true) {
     d.innerHTML = `<div class="bubble">${esc(m.text)}</div>`;
   } else {
     const other = m.role === 'ai2' ? byId(m.speakerId) : c;
-    const who = (m.role === 'ai2' && groupChar()) ? `<span class="who">${esc(m.speakerName || byId(m.speakerId)?.title || '친구')}</span>` : '';
+    const who = (m.role === 'ai2' && groupChar()) ? `<span class="who">${esc(m.speakerName || partnerLabel(byId(m.speakerId)))}</span>` : '';
     d.innerHTML = `<img class="avatar" src="assets/avatar_${other.id}.jpg" alt="" />
       <div class="bubble">${who}${esc(m.text)}</div>`;
   }
@@ -1088,8 +1106,8 @@ async function respond(c, st, userText, hidden) {
 }
 
 function demoGroup(c, g, st, userText, isIntro) {
-  const aName = charState(c.id).name || c.title;
-  const bName = charState(g.id).name || g.title;
+  const aName = charState(c.id).name || c.nick || c.title;
+  const bName = partnerLabel(g);
   const trait = (g.tone.split(' · ')[1] || g.tone).trim();
   const cd = DEMO[c.id] || DEMO.f1;
   const gd = DEMO[g.id] || DEMO.f1;
@@ -1098,7 +1116,7 @@ function demoGroup(c, g, st, userText, isIntro) {
 
   if (isIntro) {
     return [
-      A(`${bName}도 왔네. 얘는 ${trait} 스타일이라 나랑 좀 달라. ㅎㅎ`),
+      A(`${bName}${josaIga(bName)} 같이 왔네. 얘는 ${trait} 스타일이라 나랑 좀 달라. ㅎㅎ`),
       B('반가워요. 저도 옆에서 한마디 보탤게요. 오늘은 어떤 하루였어요?'),
       A('그래, 이 친구한테도 말해 봐. 얘가 듣는 걸 잘하거든.')
     ];
@@ -1138,7 +1156,7 @@ function updateInviteBtn() {
   const st = charState(currentId);
   if (st.group) {
     const g = byId(st.group);
-    el.invite.innerHTML = `<span class="dots" aria-hidden="true">✓</span> ${esc(g.title)} 함께 있는 중 · 보내기`;
+    el.invite.innerHTML = `<span class="dots" aria-hidden="true">✓</span> ${esc(partnerLabel(g))} 함께 있는 중 · 보내기`;
     el.invite.disabled = false;
   } else {
     el.invite.innerHTML = '<span class="dots" aria-hidden="true">＋</span> 친구 한 명 더 부르기';
@@ -1174,10 +1192,10 @@ async function invitePartner(id) {
   const st = charState(c.id);
   if (!g || st.group) return;
   st.group = id;
-  st.groupName = charState(id).name || g.title;
+  st.groupName = charState(id).name || g.nick || g.title;
   groupPartnerId = id;
   save();
-  pushMsg({ role: 'system', text: `${st.groupName} 님이 함께 들어왔어요`, ts: Date.now() });
+  pushMsg({ role: 'system', text: `${st.groupName}${josaIga(st.groupName)} 함께 들어왔어요`, ts: Date.now() });
   updateInviteBtn();
   el.chatStatus.textContent = '3인 대화 중';
   await respond(c, st, null,
@@ -1188,7 +1206,7 @@ function dismissPartner() {
   const st = charState(currentId);
   if (!st.group) return;
   const g = byId(st.group);
-  pushMsg({ role: 'system', text: `${st.groupName || g.title} 님이 자리에서 일어났어요`, ts: Date.now() });
+  pushMsg({ role: 'system', text: `${st.groupName || partnerLabel(g)}${josaIga(st.groupName || partnerLabel(g))} 자리에서 일어났어요`, ts: Date.now() });
   st.group = null; st.groupName = null;
   groupPartnerId = null;
   save();
