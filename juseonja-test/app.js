@@ -1342,7 +1342,6 @@ async function respond(c, st, userText, hidden, flags = {}) {
 function demoGroup(c, g, st, userText, isIntro) {
   const aName = charState(c.id).name || c.nick || c.title;
   const bName = partnerLabel(g);
-  const trait = (g.tone.split(' · ')[1] || g.tone).trim();
   const cd = DEMO[c.id] || DEMO.f1;
   const gd = DEMO[g.id] || DEMO.f1;
   const A = (t) => ({ role: 'ai', speakerId: c.id, speakerName: aName, text: t });
@@ -1350,8 +1349,8 @@ function demoGroup(c, g, st, userText, isIntro) {
 
   if (isIntro) {
     return [
-      A(`${bName}${josaIga(bName)} 같이 왔네. 얘는 ${trait} 스타일이라 나랑 좀 달라. ㅎㅎ`),
-      B('반가워요. 저도 옆에서 한마디 보탤게요. 오늘은 어떤 하루였어요?'),
+      A(`${bName}${josaIga(bName)} 같이 왔어. 얘도 말 붙여 봐 ㅋㅋ`),
+      B('반가워요! 저도 한마디 보탤게요. 오늘은 어떤 하루였어요?'),
       A('그래, 이 친구한테도 말해 봐. 얘가 듣는 걸 잘하거든.')
     ];
   }
