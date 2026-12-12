@@ -195,6 +195,13 @@ function greetingByHour() {
   if (h < 22) return '오늘도 수고 많았어요.';
   return '늦은 밤이네요. 잠깐 이야기해요.';
 }
+function josaWa(name) {
+  const t = String(name || '').trim();
+  if (!t) return '와';
+  const code = t.charCodeAt(t.length - 1);
+  if (code < 0xAC00 || code > 0xD7A3) return '와';
+  return ((code - 0xAC00) % 28 === 0) ? '와' : '과';
+}
 function displayName(c, st) { return st?.name || '이름 없는 친구'; }
 
 /* ---------------------------------------------------------
@@ -511,7 +518,7 @@ async function openChat(id) {
   el.stage.classList.toggle('compact', st.history.length > 2);
   el.stage.classList.toggle('has-name', !!st.name);
   buildWave();
-  setCaption(st.name ? `${st.name}와 이야기 중` : '먼저 말을 걸어옵니다');
+  setCaption(st.name ? `${st.name}${josaWa(st.name)} 이야기 중` : '먼저 말을 걸어옵니다');
 
   // 복원
   st.history.forEach((m) => renderMsg(m, false));
@@ -1037,7 +1044,8 @@ async function deliver(turns) {
     await sleep(140);
   }
   setWave('idle');
-  el.chatStatus.textContent = groupPartnerId ? '3인 대화 중' : (charState(currentId).name ? `${charState(currentId).name}와 이야기 중` : '이야기 중');
+  const nm = charState(currentId).name;
+  el.chatStatus.textContent = groupPartnerId ? '3인 대화 중' : (nm ? `${nm}${josaWa(nm)} 이야기 중` : '이야기 중');
   setCaption(state.settings.handsFree && micArmed ? '듣고 있어요 — 말해 보세요' : '마이크를 누르면 말할 수 있어요');
 
   // 라디오 모드: 다음 차례 자동 듣기
