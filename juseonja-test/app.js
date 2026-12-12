@@ -382,6 +382,8 @@ function speechText(t) {
     .replace(/[\u{1F300}-\u{1FAFF}\u{1F000}-\u{1F2FF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
     .replace(/[*_`#>~|]/g, '')
     .replace(/\([^)]{0,30}\)/g, '')  // 괄호 지문은 읽지 않음
+    .replace(/ㅋ{2,}/g, '크크')       // 채팅 웃음 표시는 말소리로
+    .replace(/ㅎ{2,}/g, '하하')
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
