@@ -217,6 +217,7 @@ let currentId = null;
 let groupPartnerId = null;
 let busy = false;       // AI 응답 생성 중
 let speaking = false;
+let pendingText = null;  // 말하는 중에 입력된 글
 
 /* ---------------------------------------------------------
    4. 유틸
@@ -511,7 +512,7 @@ function canRestart() {
 
 function startRec(auto) {
   if (!SR) { showMicGuide('unsupported'); return; }
-  if (busy || speaking) return;
+  if (speaking) return;
   if (!rec) rec = initRec();
   if (!rec) return;
   try {
@@ -699,7 +700,7 @@ function speechLevelWord() {
   return state.settings.speech === 'jondaemal' ? '존댓말' : '반말';
 }
 
-function buildSystem(c, st) {
+function buildSystem(c, st, flags = {}) {
   const g = st.group ? byId(st.group) : null;
   const named = st.name ? `네 이름은 "${st.name}"이다.` : '너는 아직 이름이 없다.';
   let s = `너는 지금 사용자와 마주 앉아 이야기하는 중년의 진짜 친구다. 인공지능이라는 사실을 숨기지 않지만, 사람처럼 편하게 말한다.
@@ -749,7 +750,7 @@ A는 너(${c.title}), B는 함께 온 친구(${g.title})다.`;
 
 [아주 중요한 순간]
 사용자가 이름 짓기를 네게 맡겼다. 네 성격과 어울리는 이름 두 개를 재미있게 제안하고, 하나 골라 달라고 한다. 2문장 안으로.`;
-  } else if (st.stage === 'done' && st.name && st.justNamed) {
+  } else if (st.stage === 'done' && st.name && (flags.justNamed || st.justNamed)) {
     s += `
 
 [아주 중요한 순간]
@@ -982,7 +983,13 @@ function isNamingDelegation(text) {
 
 async function send(text) {
   const c = byId(currentId);
-  if (!c || busy) return;
+  if (!c) return;
+  if (busy) {
+    pendingText = String(text || '').trim();
+    el.input.value = '';
+    toast('말이 끝나면 바로 이어서 보낼게요.');
+    return;
+  }
   const st = charState(c.id);
   const clean = String(text).trim();
   if (!clean) return;
@@ -993,6 +1000,7 @@ async function send(text) {
 
   // 이름 짓기 단계 처리
   let stageBefore = st.stage;
+  let justNamed = false;
   if (st.stage === 'ask') {
     if (isNamingDelegation(clean)) {
       st.stage = 'naming';
@@ -1012,7 +1020,7 @@ async function send(text) {
     }
   } else if (st.stage === 'explain') {
     st.stage = 'done';
-    st.justNamed = true;
+    justNamed = true;
   } else if (st.stage === 'naming') {
     // 제안한 이름 중 고르거나 새 이름
     const lastAi = [...st.history].reverse().find((m) => m.role !== 'user' && m.role !== 'system');
@@ -1028,9 +1036,7 @@ async function send(text) {
     }
   }
 
-  document.body.dataset.dbg = `send ${stageBefore}->${st.stage} just=${!!st.justNamed} name=${st.name}`;
-  await respond(c, st, clean);
-  if (st.justNamed) st.justNamed = false;
+  await respond(c, st, clean, null, { justNamed });
   save();
 }
 
@@ -1039,8 +1045,8 @@ function replyWithLocal(c, text) {
   return deliver([{ speakerId: c.id, text }]);
 }
 
-async function respond(c, st, userText, hidden) {
-  if (busy) return;
+async function respond(c, st, userText, hidden, flags = {}) {
+  if (busy) { toast('아직 말하는 중이에요. 잠깐만요.'); return; }
   busy = true;
   el.chatStatus.textContent = '생각 중…';
   showTyping();
@@ -1049,7 +1055,7 @@ async function respond(c, st, userText, hidden) {
 
   try {
     if (state.apiKey) {
-      const system = buildSystem(c, st);
+      const system = buildSystem(c, st, flags);
       const contents = buildContents(st, hidden ? null : userText);
       if (hidden) contents.push({ role: 'user', parts: [{ text: hidden }] });
       const raw = await callGemini(system, contents, !!g);
@@ -1069,8 +1075,7 @@ async function respond(c, st, userText, hidden) {
             : `${st.name}? 어, 이 이름 좋다! 근데 왜 이 이름으로 지었어? 내 이름이니까 뜻은 알아야지 ㅎㅎ`;
         } else if (st.stage === 'naming') {
           txt = c.suggest(polite);
-        } else if (st.justNamed) {
-          document.body.dataset.dbg2 = 'named-branch';
+        } else if (flags.justNamed) {
           txt = c.named(polite);
         } else {
           txt = demoReply(c, st, userText);
@@ -1081,6 +1086,7 @@ async function respond(c, st, userText, hidden) {
   } catch (e) {
     hideTyping();
     busy = false;
+    st.justNamed = false;
     el.chatStatus.textContent = '연결 확인 필요';
     const msg = e instanceof ApiError ? e.message : '잠시 문제가 생겼어요. 다시 말해 볼까요?';
     if (e?.code === 'nokey' || e?.code === 'key') {
@@ -1106,10 +1112,19 @@ async function respond(c, st, userText, hidden) {
       ts: Date.now()
     });
   });
-  busy = false;
   el.chatStatus.textContent = groupPartnerId ? '3인 대화 중' : '이야기 중';
 
-  await deliver(turns);
+  try {
+    await deliver(turns);
+  } finally {
+    busy = false;
+    st.justNamed = false;
+    if (pendingText) {
+      const t = pendingText;
+      pendingText = null;
+      setTimeout(() => send(t), 180);
+    }
+  }
 }
 
 function demoGroup(c, g, st, userText, isIntro) {
