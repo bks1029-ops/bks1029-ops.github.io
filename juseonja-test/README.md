@@ -11,6 +11,7 @@ GitHub Pages: <https://bks1029-ops.github.io/juseonja-test/>
 4. 아래 큰 **말하기** 버튼을 누르고 이야기하면 글로 바뀌어 전달됩니다. (안드로이드 크롬·PC 크롬 권장)
 5. **연속 대화**를 켜면 라디오처럼, 친구가 말을 마치면 다시 듣기 시작합니다.
 6. **친구 한 명 더 부르기** → 3인 수다 모드. 두 AI가 2~3마디 주고받고 질문을 던진 뒤 기다립니다.
+7. 안드로이드 **뒤로가기**: 모달은 닫히고, 대화방에서는 친구 선택 화면으로 돌아갑니다. (앱이 갑자기 닫히지 않습니다)
 
 ## Gemini 키 (진짜 AI 대화)
 
@@ -19,6 +20,10 @@ GitHub Pages: <https://bks1029-ops.github.io/juseonja-test/>
 - 기본 모델: `gemini-3.5-flash-lite` (새로 만든 AI Studio 키 기준). 이전 키는 설정에서 `gemini-2.5-flash`로 바꿀 수 있습니다.
 - 키 발급: <https://aistudio.google.com/apikey>
 - 키가 없으면 **미리보기 모드**로 화면·버튼 흐름을 그대로 볼 수 있습니다(정해진 예시 응답).
+
+## 키를 링크로 넣기 (다른 브라우저에서)
+
+`https://bks1029-ops.github.io/juseonja-test/#k=발급받은키` 로 열면 키가 그 브라우저 localStorage에 저장되고, 주소창의 `#k=...` 는 곧바로 지워집니다. 키는 코드에 들어 있지 않습니다.
 
 ## 구성
 
@@ -29,6 +34,6 @@ app.js       대화 엔진(이름 짓기 · 3인 모드 · 음성 · Gemini)
 assets/      친구 사진(portrait), 프로필(avatar), 라운지 배경(bg)
 ```
 
-- 음성 출력: `speechSynthesis` — 친구마다 pitch·rate·한국어 음성 매칭을 다르게 적용
+- 음성 출력: Gemini TTS(`gemini-2.5-flash-preview-tts`) — 친구마다 다른 실제 목소리(Charon·Orus·Fenrir·Aoede·Kore·Leda). 실패하면 기기 음성(`speechSynthesis`)으로 자동 대체
 - 음성 입력: `SpeechRecognition`(ko-KR) — 2초 조용하면 자동 전송
 - 기록·이름·키는 브라우저 localStorage에만 저장 (`전체 초기화`로 삭제)
