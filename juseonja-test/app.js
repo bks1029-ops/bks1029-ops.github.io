@@ -1027,7 +1027,7 @@ async function respond(c, st, userText, hidden) {
       // 미리보기 모드
       await sleep(600 + Math.random() * 500);
       if (g) {
-        turns = demoGroup(c, g, st);
+        turns = demoGroup(c, g, st, userText, !!hidden);
       } else {
         let txt;
         const polite = state.settings.speech === 'jondaemal';
@@ -1079,11 +1079,26 @@ async function respond(c, st, userText, hidden) {
   await deliver(turns);
 }
 
-function demoGroup(c, g, st) {
+function demoGroup(c, g, st, userText, isIntro) {
+  const aName = charState(c.id).name || c.title;
+  const bName = charState(g.id).name || g.title;
+  const trait = (g.tone.split(' · ')[1] || g.tone).trim();
+  const cd = DEMO[c.id] || DEMO.f1;
+  const gd = DEMO[g.id] || DEMO.f1;
+  const A = (t) => ({ role: 'ai', speakerId: c.id, speakerName: aName, text: t });
+  const B = (t) => ({ role: 'ai2', speakerId: g.id, speakerName: bName, text: t });
+
+  if (isIntro) {
+    return [
+      A(`${bName}도 왔네. 얘는 ${trait} 스타일이라 나랑 좀 달라. ㅎㅎ`),
+      B('반가워요. 저도 옆에서 한마디 보탤게요. 오늘은 어떤 하루였어요?'),
+      A('그래, 이 친구한테도 말해 봐. 얘가 듣는 걸 잘하거든.')
+    ];
+  }
   return [
-    { role: 'ai', speakerId: c.id, speakerName: c.title, text: `${g.title}도 왔네. 얘는 ${g.tone.split(' · ')[0]} 쪽이라 나랑 좀 달라. ㅎㅎ` },
-    { role: 'ai2', speakerId: g.id, speakerName: g.title, text: '반가워요. 저도 옆에서 한마디 보탤게요. 오늘은 어떤 하루였어요?' },
-    { role: 'ai', speakerId: c.id, speakerName: c.title, text: '그래, 이 친구한테도 말해 봐. 얘가 듣는 걸 잘하거든.' }
+    A(`${pick(cd.react)} ${bName}${josaWa(bName)}, 너는 어떻게 생각해?`),
+    B(`${pick(gd.react)} ${pick(gd.ask)}`),
+    A(`그래, ${aName}도 궁금하다. 천천히 말해 봐.`)
   ];
 }
 
@@ -1128,7 +1143,7 @@ function openInvite() {
   if (st.group) { dismissPartner(); return; }
   const others = CHARS.filter((c) => c.id !== currentId);
   openModal('친구 한 명 더 부르기', `
-    <p class="fine" style="margin:0 0 12px">한 명을 더 부르면 <b>${esc(byId(currentId).title)}</b>와 함께 둘이 번갈아 이야기합니다.</p>
+    <p class="fine" style="margin:0 0 12px">한 명을 더 부르면 <b>${esc(charState(currentId).name || byId(currentId).title)}</b>${josaWa(charState(currentId).name || byId(currentId).title)} 함께 둘이 번갈아 이야기합니다.</p>
     <div class="invite-list">
       ${others.map((c) => `
         <button class="invite-item" data-invite="${c.id}">
