@@ -3,137 +3,136 @@
 <body style="font:13px monospace;white-space:pre-wrap">
 <pre id="out">running…</pre>
 <script>
-const LOG = [];
-const say = (s) => { LOG.push(s); document.getElementById('out').textContent = LOG.join('\n'); };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-window.addEventListener('error', (e) => say('ERROR: ' + e.message + ' @line ' + e.lineno + ' ' + (e.filename || '')));
-window.addEventListener('unhandledrejection', (e) => say('REJECT: ' + ((e.reason && e.reason.message) || e.reason)));
+(function () {
+  const LOG = [];
+  const say = (s) => { LOG.push(s); document.getElementById('out').textContent = LOG.join('\n'); };
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  window.addEventListener('error', (e) => say('ERROR: ' + e.message + ' @line ' + e.lineno));
+  window.addEventListener('unhandledrejection', (e) => say('REJECT: ' + ((e.reason && e.reason.message) || e.reason)));
 
-const CAP = { chat: [], tts: [], plays: [], blobs: [] };
+  const CAP = { chat: [], tts: [], plays: [], blobs: [] };
 
-function b64silence(bytes) {
-  const a = new Uint8Array(bytes);
-  let s = '';
-  for (let i = 0; i < bytes; i++) s += String.fromCharCode(a[i]);
-  return btoa(s);
-}
+  function b64silence(bytes) {
+    const a = new Uint8Array(bytes);
+    let s = '';
+    for (let i = 0; i < bytes; i++) s += String.fromCharCode(a[i]);
+    return btoa(s);
+  }
 
-(async function () {
-  // 1) 키와 설정을 미리 심어 둔다
-  localStorage.setItem('juseonja.v1', JSON.stringify({
-    v: 1, apiKey: 'TESTKEY-1234', model: 'gemini-3.5-flash-lite', seenIntro: true,
-    settings: { speech: 'banmal', muted: false, rate: 1, voiceURI: '', handsFree: false },
-    chars: {}
-  }));
+  (async function () {
+    // 1) 키와 설정을 미리 심어 둔다
+    localStorage.setItem('juseonja.v1', JSON.stringify({
+      v: 1, apiKey: 'TESTKEY-1234', model: 'gemini-3.5-flash-lite', seenIntro: true,
+      settings: { speech: 'banmal', muted: false, rate: 1, voiceURI: '', handsFree: false },
+      chars: {}
+    }));
 
-  // 2) index.html의 body를 그대로 가져와 화면 DOM을 만든다
-  const html = await (await fetch('index.html?dom=' + Date.now())).text();
-  const m = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-  let body = m ? m[1] : '';
-  body = body.replace(/<script[\s\S]*?<\/script>/gi, '');
-  document.body.insertAdjacentHTML('afterbegin', body);
-  say('DOM injected: ' + (!!document.getElementById('friend-grid')));
+    // 2) index.html의 body를 그대로 가져와 화면 DOM을 만든다
+    const html = await (await fetch('index.html?dom=' + Date.now())).text();
+    const m = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
+    let body = m ? m[1] : '';
+    body = body.replace(/<script[\s\S]*?<\/script>/gi, '');
+    document.body.insertAdjacentHTML('afterbegin', body);
+    say('DOM injected: ' + (!!document.getElementById('friend-grid')));
 
-  // 3) fetch 스텁 + 오디오 스텁
-  const origFetch = window.fetch;
-  window.fetch = function (url, opts) {
-    const u = String(url);
-    let body = null;
-    try { body = JSON.parse(opts && opts.body); } catch (e) {}
-    if (u.indexOf('preview-tts') >= 0) {
-      CAP.tts.push({ url: u.split('?key=')[0], body });
-      return Promise.resolve(new Response(JSON.stringify({
-        candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: b64silence(12000) } }] } }]
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    // 3) fetch 스텁 + 오디오 스텁
+    const origFetch = window.fetch;
+    window.fetch = function (url, opts) {
+      const u = String(url);
+      let body = null;
+      try { body = JSON.parse(opts && opts.body); } catch (e) {}
+      if (u.indexOf('preview-tts') >= 0) {
+        CAP.tts.push({ url: u.split('?key=')[0], body });
+        return Promise.resolve(new Response(JSON.stringify({
+          candidates: [{ content: { parts: [{ inlineData: { mimeType: 'audio/L16;codec=pcm;rate=24000', data: b64silence(12000) } }] } }]
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      if (u.indexOf(':generateContent') >= 0) {
+        CAP.chat.push({ url: u.split('?key=')[0], body });
+        return Promise.resolve(new Response(JSON.stringify({
+          candidates: [{ content: { parts: [{ text: '어, 왔어? 나 심심했는데 잘 왔다 ㅋㅋ' }] } }]
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      }
+      return origFetch.apply(this, arguments);
+    };
+    const origCreate = URL.createObjectURL;
+    URL.createObjectURL = function (blob) {
+      CAP.blobs.push(blob);
+      return origCreate.call(URL, blob);
+    };
+    HTMLMediaElement.prototype.play = function () {
+      CAP.plays.push(String(this.src).slice(0, 24));
+      const self = this;
+      setTimeout(function () { try { if (self.onended) self.onended(); } catch (e) {} }, 150);
+      return Promise.resolve();
+    };
+    HTMLMediaElement.prototype.pause = function () {};
+
+    // 4) app.js 실행
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = '_new-app.js?h=' + Date.now();
+      s.onload = res; s.onerror = rej;
+      document.body.appendChild(s);
+    });
+    say('app.js loaded, state.view=' + (history.state && history.state.view) + ' cards=' + document.getElementById('friend-grid').children.length);
+    await wait(300);
+
+    // 5) 친구 카드 클릭 → 첫 인사 + TTS 요청
+    document.querySelector('#friend-grid [data-open="m1"]').click();
+    await wait(1500);
+    say('openChat view=' + (history.state && history.state.view) + ' chatActive=' + document.getElementById('screen-chat').classList.contains('is-active'));
+    say('TTS requests=' + CAP.tts.length + ' plays=' + CAP.plays.length + ' blobs=' + CAP.blobs.length);
+
+    // 6) PCM→WAV 헤더 확인
+    if (CAP.blobs.length) {
+      const b = CAP.blobs[0];
+      const buf = new Uint8Array(await b.arrayBuffer());
+      const tag = (o) => String.fromCharCode(buf[o], buf[o + 1], buf[o + 2], buf[o + 3]);
+      const dv = new DataView(buf.buffer);
+      say('blob type=' + b.type + ' size=' + b.size);
+      say('header=' + tag(0) + '/' + tag(8) + '/' + tag(12) + ' fmt=' + dv.getUint16(20, true) +
+        ' ch=' + dv.getUint16(22, true) + ' rate=' + dv.getUint32(24, true) +
+        ' bits=' + dv.getUint16(34, true) + ' data=' + dv.getUint32(40, true) + ' dataTag=' + tag(36));
     }
-    if (u.indexOf(':generateContent') >= 0) {
-      CAP.chat.push({ url: u.split('?key=')[0], body });
-      return Promise.resolve(new Response(JSON.stringify({
-        candidates: [{ content: { parts: [{ text: '어, 왔어? 나 심심했는데 잘 왔다 ㅋㅋ' }] } }]
-      }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    if (CAP.tts.length) {
+      say('TTS url=' + CAP.tts[0].url);
+      say('TTS body=' + JSON.stringify(CAP.tts[0].body));
     }
-    return origFetch.apply(this, arguments);
-  };
-  const origCreate = URL.createObjectURL;
-  URL.createObjectURL = function (blob) {
-    CAP.blobs.push(blob);
-    return origCreate.call(URL, blob);
-  };
-  HTMLMediaElement.prototype.play = function () {
-    CAP.plays.push(String(this.src).slice(0, 24));
-    const self = this;
-    setTimeout(function () { try { if (self.onended) self.onended(); } catch (e) {} }, 150);
-    return Promise.resolve();
-  };
-  HTMLMediaElement.prototype.pause = function () {};
 
-  // 4) app.js 실행
-  await new Promise((res, rej) => {
-    const s = document.createElement('script');
-    s.src = '_new-app.js?h=' + Date.now();
-    s.onload = res; s.onerror = rej;
-    document.body.appendChild(s);
-  });
-  say('app.js loaded, state.view=' + (history.state && history.state.view) + ' cards=' + document.getElementById('friend-grid').children.length);
-  await sleep(300);
+    // 7) 이름 짓기 → 대화 요청
+    const before = CAP.chat.length;
+    document.getElementById('type-input').value = '동네';
+    document.getElementById('type-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    await wait(1800);
+    say('chat requests total=' + CAP.chat.length + ' new=' + (CAP.chat.length - before));
+    if (CAP.chat.length) {
+      const cb = CAP.chat[CAP.chat.length - 1].body;
+      const cfg = cb.generationConfig || {};
+      say('chat url=' + CAP.chat[CAP.chat.length - 1].url);
+      say('cfgKeys=' + Object.keys(cfg).join(',') + ' thinkingConfig=' + ('thinkingConfig' in cfg));
+      say('contents0=' + (cb.contents && cb.contents[0] && cb.contents[0].role) + ' turns=' + (cb.contents || []).length);
+      say('system0=' + String(cb.system_instruction && cb.system_instruction.parts[0].text).slice(0, 50));
+    }
 
-  // 5) 친구 카드 클릭 → 첫 인사 + TTS 요청
-  document.querySelector('#friend-grid [data-open="m1"]').click();
-  await sleep(1200);
-  say('after openChat view=' + (history.state && history.state.view) + ' chatActive=' + document.getElementById('screen-chat').classList.contains('is-active'));
-  say('TTS requests=' + CAP.tts.length + ' plays=' + CAP.plays.length + ' blobs=' + CAP.blobs.length);
+    // 8) 뒤로가기 (대화방 → 홈)
+    history.back();
+    await wait(500);
+    say('after back: home=' + document.getElementById('screen-home').classList.contains('is-active') +
+      ' chat=' + document.getElementById('screen-chat').classList.contains('is-active') +
+      ' view=' + (history.state && history.state.view));
 
-  // 6) PCM→WAV 헤더 확인
-  if (CAP.blobs.length) {
-    const b = CAP.blobs[0];
-    const buf = new Uint8Array(await b.arrayBuffer());
-    const tag = (o) => String.fromCharCode(buf[o], buf[o + 1], buf[o + 2], buf[o + 3]);
-    const dv = new DataView(buf.buffer);
-    say('blob type=' + b.type + ' size=' + b.size);
-    say('header=' + tag(0) + '/' + tag(8) + '/' + tag(12) + ' fmt=' + dv.getUint16(20, true) +
-      ' ch=' + dv.getUint16(22, true) + ' rate=' + dv.getUint32(24, true) +
-      ' bits=' + dv.getUint16(34, true) + ' data=' + dv.getUint32(40, true) + ' dataTag=' + tag(36));
-  }
-  if (CAP.tts.length) {
-    const tb = CAP.tts[0].body;
-    say('TTS url=' + CAP.tts[0].url);
-    say('TTS body=' + JSON.stringify(tb));
-  }
+    // 9) 모달 열기 → 뒤로가기로 닫기
+    document.getElementById('btn-settings-home').click();
+    await wait(300);
+    say('modal open=' + !document.getElementById('modal-root').hidden + ' view=' + (history.state && history.state.view));
+    history.back();
+    await wait(500);
+    say('after back: modal open=' + !document.getElementById('modal-root').hidden + ' view=' + (history.state && history.state.view));
 
-  // 7) 이름 짓기 → 대화 요청
-  const before = CAP.chat.length;
-  const input = document.getElementById('type-input');
-  input.value = '동네';
-  document.getElementById('type-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-  await sleep(1500);
-  say('chat requests=' + CAP.chat.length + ' (new ' + (CAP.chat.length - before) + ')');
-  if (CAP.chat.length) {
-    const cb = CAP.chat[CAP.chat.length - 1].body;
-    say('chat url=' + CAP.chat[CAP.chat.length - 1].url);
-    say('hasThinkingConfig=' + (cb.generationConfig && Object.keys(cb.generationConfig).join(',')) + ' | ' + ('thinkingConfig' in (cb.generationConfig || {})));
-    say('contents0=' + (cb.contents && cb.contents[0] && cb.contents[0].role) + ' turns=' + (cb.contents || []).length);
-    say('system0=' + (cb.system_instruction && cb.system_instruction.parts[0].text.slice(0, 60)));
-  }
-
-  // 8) 뒤로가기 (대화방 → 홈)
-  history.back();
-  await sleep(400);
-  say('after back: home=' + document.getElementById('screen-home').classList.contains('is-active') +
-    ' chat=' + document.getElementById('screen-chat').classList.contains('is-active') +
-    ' view=' + (history.state && history.state.view));
-
-  // 9) 모달 열기 → 뒤로가기로 닫기
-  document.getElementById('btn-settings-home').click();
-  await sleep(200);
-  say('modal open=' + !document.getElementById('modal-root').hidden + ' view=' + (history.state && history.state.view));
-  history.back();
-  await sleep(400);
-  say('after back: modal open=' + !document.getElementById('modal-root').hidden + ' view=' + (history.state && history.state.view));
-
-  // 10) 해시 키 주입
-  location.hash = '#k=HASHKEY-9999';
-  say('hash set, reloading…');
-  document.title = 'TEST-DONE';
+    say('TESTS FINISHED');
+    document.title = 'TEST-DONE';
+  })().catch((e) => { say('HARNESS FAIL: ' + (e && e.message)); document.title = 'TEST-FAIL'; });
 })();
 </script>
 </body></html>
