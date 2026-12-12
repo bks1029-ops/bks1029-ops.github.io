@@ -380,7 +380,15 @@ function speak(text, c) {
 
       speaking = true;
       setWave('speaking');
+      try { window.speechSynthesis.resume(); } catch (e) {}
       window.speechSynthesis.speak(u);
+
+      // 소리가 실제로 시작되지 않는 환경(자동재생 차단·음성 엔진 없음)에서는 빨리 넘어간다
+      setTimeout(() => {
+        try {
+          if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) finish();
+        } catch (e) { finish(); }
+      }, 1300);
 
       u.onstart = () => { speaking = true; setWave('speaking'); };
       u.onend = () => { clearTimeout(guard); finish(); };
