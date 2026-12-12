@@ -1299,7 +1299,7 @@ function openKeyModal(firstRun) {
         toast('연결 성공! ' + out.slice(0, 30));
         btn.textContent = '연결됨 ✓';
       } catch (e) {
-        toast((e instanceof ApiError ? e.message : '연결 실패') + ' (' + (e.code || '') + ')');
+        toast(e instanceof ApiError ? e.message : '연결에 실패했어요. 잠시 뒤 다시 해 볼까요?');
         btn.textContent = '연결 확인';
         btn.disabled = false;
         state.apiKey = prevKey; state.model = prevModel;
