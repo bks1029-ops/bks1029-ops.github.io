@@ -1462,6 +1462,29 @@ function demoReply(c, st, userText) {
   return `${pick(d.react)} ${pick(d.ask)}`;
 }
 
+/* 미리보기(키 없이) 대사는 한쪽 말투로 쓰인 고정 문장이라, 고른 말투에 맞게 어미만 다듬는다.
+   진짜 대화(키 있음)에서는 모델이 말투를 만들어 쓰므로 이 다듬기를 걸치지 않는다. */
+function toCasual(s) {
+  return String(s)
+    .replace(/하셨어요/g, '했어').replace(/드셨어요/g, '먹었어').replace(/셨어요/g, '었어')
+    .replace(/거에요/g, '거야').replace(/거예요/g, '거야')
+    .replace(/이에요|예요/g, '이야')
+    .replace(/습니까/g, '니').replace(/나요([?.!])/g, '나$1').replace(/을까요/g, '을까').replace(/까요([?.!])/g, '까$1')
+    .replace(/어요([?.!])/g, '어$1').replace(/아요([?.!])/g, '아$1').replace(/지요([?.!])/g, '지$1')
+    .replace(/네요([?.!])/g, '네$1').replace(/습니다([.?!])/g, '다$1').replace(/니다([.?!])/g, '다$1')
+    .replace(/하세요/g, '해').replace(/으세요/g, '어').replace(/세요/g, '해');
+}
+function toPolite(s) {
+  return String(s)
+    .replace(/었어([?.!])/g, '었어요$1').replace(/었지([?.!])/g, '었지요$1')
+    .replace(/했어([?.!])/g, '했어요$1').replace(/왔어([?.!])/g, '왔어요$1')
+    .replace(/([가-힣])어([?.!])/g, '$1어요$2').replace(/([가-힣])아([?.!])/g, '$1아요$2')
+    .replace(/([가-힣])지([?.!])/g, '$1지요$2');
+}
+function toneFix(text, polite) {
+  return polite ? toPolite(text) : toCasual(text);
+}
+
 /* ---------------------------------------------------------
    15. 응답 파이프라인
 --------------------------------------------------------- */
@@ -1692,6 +1715,7 @@ async function respond(c, st, userText, hidden, flags = {}) {
         } else {
           txt = demoReply(c, st, userText);
         }
+        txt = toneFix(txt, polite);
         // 미리보기에서도 말투 전환 흐름이 보이게
         if (flags.justSwitched) txt = (isPolite(st) ? '그럼 지금처럼 예의 갖춰서 할게요. ' : '그래, 이제 편하게 하자. ') + txt;
         if (flags.offerSpeech) txt += (isPolite(st) ? ' 우리 이제 편하게 말 놓을까? 싫으면 지금처럼 해도 돼.' : '');
@@ -1747,8 +1771,9 @@ function demoGroup(c, g, st, userText, isIntro) {
   const bName = partnerLabel(g);
   const cd = DEMO[c.id] || DEMO.f1;
   const gd = DEMO[g.id] || DEMO.f1;
-  const A = (t) => ({ role: 'ai', speakerId: c.id, speakerName: aName, text: t });
-  const B = (t) => ({ role: 'ai2', speakerId: g.id, speakerName: bName, text: t });
+  const polite = isPolite(st);
+  const A = (t) => ({ role: 'ai', speakerId: c.id, speakerName: aName, text: toneFix(t, polite) });
+  const B = (t) => ({ role: 'ai2', speakerId: g.id, speakerName: bName, text: toneFix(t, polite) });
 
   if (isIntro) {
     return [
