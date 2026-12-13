@@ -226,6 +226,8 @@ const defaultState = () => ({
   // 말투는 처음부터 끝까지 친구 반말 하나로 고정이다(2026-12-13 12:24 사용자 확정).
   // 존댓말·"편하게 말 놓을까?" 제안 단계는 없다. 소리는 기본 켜짐(muted: false).
   settings: { muted: false, rate: 1, voiceURI: '', handsFree: true, ttsDirection: true, soundWarnOff: false },
+  // 마지막으로 대화하던 친구 — 다음에 앱을 열면 홈에서 멈추지 않고 이 친구 방으로 바로 들어간다(v15).
+  lastCharId: '',
   chars: {}
 });
 
@@ -313,6 +315,7 @@ const el = {
   chat: $('#screen-chat'),
   grid: $('#friend-grid'),
   greet: $('#home-greet'),
+  homeTitle: $('#home-title'),
   homeSub: $('#home-sub'),
   keyBanner: $('#key-banner'),
   stage: $('#stage'),
@@ -432,16 +435,19 @@ function displayName(c, st) { return st?.name || '이름 없는 친구'; }
 --------------------------------------------------------- */
 function renderHome() {
   el.greet.textContent = greetingByHour();
+  renderHomeTitle();
   renderHomeSub();
-  el.grid.innerHTML = CHARS.map((c, i) => {
+  el.grid.innerHTML = orderedChars().map((c, i) => {
     const st = state.chars[c.id];
     const named = st && st.name;
     const talked = st && st.history && st.history.length > 1;
+    const mine = !!(named || talked);
     return `
-      <button class="friend-card" data-open="${c.id}" aria-label="${esc(named || c.title)} — 대화 시작">
+      <button class="friend-card${mine ? ' is-mine' : ''}" data-open="${c.id}" aria-label="${esc(named || c.title)} — 대화 시작">
         <div class="photo">
           <span class="lqip" style="background-image:url('${CARD_LQIP[c.id]}')" aria-hidden="true"></span>
           <span class="lounge">${esc(c.lounge)}</span>
+          ${mine ? '<span class="mine-badge">내 친구</span>' : ''}
           <img src="assets/portrait_${c.id}.jpg" alt="${esc(named || c.title)}" loading="${i < 2 ? 'eager' : 'lazy'}" fetchpriority="${i < 2 ? 'high' : 'auto'}" decoding="async" />
           <div class="onphoto">
             <span class="nm">${esc(named || c.title)}${named ? `<em>${esc(c.title)}</em>` : ''}</span>
@@ -470,6 +476,32 @@ function renderHome() {
     }
   });
 }
+/* 내 친구 — 이름을 지어 줬거나 한 마디 이상 이야기한 친구 */
+function mineChars() {
+  return CHARS.filter((c) => {
+    const st = state.chars[c.id];
+    return !!(st && (st.name || (st.history && st.history.length > 1)));
+  });
+}
+/* 홈 카드 순서 — 마지막에 대화하던 친구, 그다음 내 친구들, 나머지 */
+function orderedChars() {
+  const mine = new Set(mineChars().map((c) => c.id));
+  const first = CHARS.filter((c) => mine.has(c.id)).slice().sort((a, b) => {
+    if (a.id === state.lastCharId) return -1;
+    if (b.id === state.lastCharId) return 1;
+    return 0;
+  });
+  return first.concat(CHARS.filter((c) => !mine.has(c.id)));
+}
+/* 홈 제목 — 이미 내 친구가 있으면 '누구랑 이야기할까'가 아니라 내 친구 중심으로 바꿔 준다(v15). */
+function renderHomeTitle() {
+  if (!el.homeTitle) return;
+  const mine = mineChars();
+  el.homeTitle.classList.toggle('is-mine', mine.length > 0);
+  el.homeTitle.innerHTML = mine.length
+    ? '지금 함께하는<br />내 AI 친구'
+    : '오늘은, 누구랑<br />이야기해 볼까요?';
+}
 /* 홈 상단 안내 문구 — 이름을 지어 준 친구가 있으면 그 상태에 맞게 바꾼다(2026-12-13 v14 뮤즈 피드백). */
 function renderHomeSub() {
   if (!el.homeSub) return;
@@ -479,7 +511,7 @@ function renderHomeSub() {
     return;
   }
   const shown = names.slice(0, 3).join(' · ') + (names.length > 3 ? ` 외 ${names.length - 3}명` : '');
-  el.homeSub.innerHTML = `친구를 고르면 <b>먼저 말을 걸어옵니다.</b><br />이름을 지어 준 친구: <b>${esc(shown)}</b>`;
+  el.homeSub.innerHTML = `다른 친구도 둘러볼까요?<br />이름을 지어 준 친구: <b>${esc(shown)}</b>`;
 }
 el.grid.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-open]');
@@ -630,8 +662,11 @@ let lastPlayError = '';      // 마지막 재생 실패 이유
 let ttsQuotaUntil = 0;       // 429(무료 한도)를 받은 뒤에는 잠시 TTS 요청을 아예 쉰다
 const TTS_QUOTA_COOLDOWN = 60 * 1000;
 let soundGuideShown = false;
+let soundGuideAt = 0;         // 마지막으로 소리 안내를 띄운 시각(첫 인사 안내와 겹치지 않게)
 let soundWarnShown = false;   // '소리가 나오지 않았어요' 안내를 이번 세션에 이미 보여 줬는지
 let pendingSoundRetry = null; // 소리 허용 뒤 다시 들려줄 대사
+let speechWarm = false;       // 이 화면에서 기기 음성을 한 번 열어 봤는지
+let pendingResumeVoice = null; // 바로 입장한 방의 인사 — 첫 터치 뒤에 들려준다
 const ttsCache = new Map(); // 같은 문장은 다시 받지 않는다 (최대 40개)
 const ttsNoDirection = new Set(); // 지시문까지 읽어 버린 목소리는 대사만 보낸다
 
@@ -652,6 +687,8 @@ function getAudioCtx() {
 }
 function unlockAudio(force) {
   if (audioReady && !force) return;
+  // 0) 기기 음성: 제스처 안에서 함께 열어 둔다(카드·버튼 클릭처럼 확실한 제스처일 때만)
+  if (force) warmUpSpeech();
   // 1) Web Audio: 제스처 안에서 resume
   const ctx = getAudioCtx();
   if (ctx && ctx.state !== 'running') {
@@ -678,12 +715,48 @@ function unlockAudio(force) {
   } catch (e) { lastPlayError = 'play-blocked'; }
 }
 ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) => {
-  document.addEventListener(ev, () => unlockAudio(false), { passive: true });
+  document.addEventListener(ev, (e) => {
+    unlockAudio(false);
+    if (!speechWarm) { speechWarm = true; warmUpSpeech(); }
+    flushResumeVoice(e);
+  }, { passive: true });
 });
+
+/* 안드로이드 크롬은 기기 음성(speechSynthesis)도 사용자 제스처 안에서 한 번 말해야 열린다.
+   카드를 누른 뒤 Gemini 목소리가 429로 막혀 0.5~1.5초 뒤 기기 음성으로 넘어가면,
+   그때는 이미 제스처가 끝나 speak()가 not-allowed로 막히거나 무음이 된다(2026-12-13 사용자 제보).
+   그래서 카드·버튼을 누른 바로 그 콜백 안에서(동기적으로) 무음 한 마디를 미리 말해 열어 둔다. */
+function warmUpSpeech() {
+  if (!('speechSynthesis' in window)) return;
+  try {
+    const ss = window.speechSynthesis;
+    if (ss.speaking || ss.pending) return;      // 이미 말하는 중이면 건드리지 않는다
+    const u = new SpeechSynthesisUtterance(' ');
+    u.volume = 0;
+    u.lang = 'ko-KR';
+    ss.speak(u);
+  } catch (e) { /* 무시 */ }
+}
+/* 바로 입장한 방의 인사는 첫 터치 전에는 소리가 막힌다 — 첫 터치에서 한 번만 들려준다. */
+function queueResumeVoice(text, c) {
+  pendingResumeVoice = { text, id: c && c.id };
+}
+function flushResumeVoice(ev) {
+  if (!pendingResumeVoice) return;
+  if (state.settings.muted) return;
+  if (!currentId) return;
+  const t = ev && ev.target;
+  if (t && t.closest && t.closest('.dock')) return;   // 말하기·입력 버튼은 방해하지 않는다
+  const p = pendingResumeVoice;
+  pendingResumeVoice = null;
+  unlockAudio(true);
+  speak(p.text, byId(p.id) || byId(currentId));
+}
 
 /* 소리가 막혔을 때: 조용히 넘어가지 않고 한 번만 안내한다 */
 function showSoundGuide(retryText, retryChar) {
   pendingSoundRetry = retryText ? { text: retryText, c: retryChar || null } : null;
+  soundGuideAt = Date.now();
   // 같은 안내는 세션에 한 번만. 두 번째부터는 조용히 기기 음성으로 넘어간다(반복 노출 방지).
   if (soundGuideShown) return;
   soundGuideShown = true;
@@ -953,6 +1026,7 @@ async function speakTts(clean, c, my) {
 function speakLocal(clean, c) {
   if (!('speechSynthesis' in window)) return Promise.resolve(false);
   return new Promise((resolve) => {
+    let blocked = false;
     const say = () => {
       try {
         const u = new SpeechSynthesisUtterance(clean);
@@ -971,7 +1045,7 @@ function speakLocal(clean, c) {
           done = true;
           clearTimeout(guard);
           if (speechFinish === finish) speechFinish = null;
-          resolve(!failed);
+          resolve(blocked ? 'blocked' : !failed);
         };
         speechFinish = finish;
         u.onend = finish;
@@ -982,6 +1056,13 @@ function speakLocal(clean, c) {
             failed = true;
             lastPlayError = '기기 음성 오류' + (err ? ' — ' + err : '');
             console.warn('[소리]', lastPlayError);
+            // 기기 음성도 브라우저가 막았으면(not-allowed) 조용히 넘어가지 않고 한 번 안내한다(v15).
+            if (err === 'not-allowed' || err === 'service-not-allowed') {
+              blocked = true;
+              audioReady = false;          // 다음 터치에 다시 깨운다
+              soundWarnShown = true;       // 같은 상황에 토스트를 겹쳐 띄우지 않는다
+              showSoundGuide(clean, c);    // '소리 켜기'를 한 번 누르면 이 대사를 다시 들려준다
+            }
           }
           finish();
         };
@@ -1066,6 +1147,11 @@ async function speak(text, c) {
         if (/말하는 중/.test(line) && !/기기 음성/.test(line)) el.chatStatus.textContent = `${line} · 기기 음성`;
       }
       played = await speakLocal(clean, c);
+      if (played === 'blocked') {
+        // 기기 음성도 막혔다 — '소리 켜기' 안내를 이미 띄웠으니 다른 안내는 겹치지 않는다.
+        if (expected) showVoiceNote('');
+        return { ok: false, via: 'blocked', why: lastPlayError };
+      }
       if (played) via = 'local';
       // 말이 끝난 뒤: 한도(429)·연속 실패로 계속 기기 음성일 때만 안내를 남긴다.
       if (expected) showVoiceNote(fallbackNoteKind());
@@ -1257,9 +1343,13 @@ async function openChat(id, opts = {}) {
   if (!c) return;
   const entering = !currentId;            // 홈에서 새로 들어온 경우
   currentId = id;
+  pendingResumeVoice = null;              // 방을 새로 열면 앞서 예약된 인사 소리는 버린다
   if (entering && !opts.fromHistory) navPush('chat', { charId: id });
   const st = charState(id);
   groupPartnerId = st.group || null;
+  const prevSeen = Number(st.lastSeen) || 0;   // 이번에 들어오기 전 마지막으로 방에 있던 시각
+  // 다음에 앱을 열면 이 친구 방으로 바로 들어가게 기억한다(v15).
+  if (!opts.fromHistory) { state.lastCharId = id; save(); }
 
   applyTheme(c);
   el.home.classList.remove('is-active');
@@ -1281,21 +1371,29 @@ async function openChat(id, opts = {}) {
   st.history.forEach((m) => renderMsg(m, false));
   el.log.scrollTop = el.log.scrollHeight;
 
+  // 소리가 꺼진 채 들어오면 목소리가 안 나는 이유를 화면에서 한 번 알려 준다(v15).
+  if (!opts.silent && state.settings.muted && !muteNoticeShown) {
+    muteNoticeShown = true;
+    showChatNotice('지금 소리가 꺼져 있어요. 아래 [소리] 스위치를 켜면 목소리가 나와요.');
+  } else if (!opts.silent && opts.resume && !state.settings.muted) {
+    showChatNotice('화면을 한 번 누르면 목소리로도 들려드려요.');
+  }
+
   if (!st.history.length) {
-    if (!opts.silent) await startFirstMeeting(c, st);
+    if (!opts.silent) await startFirstMeeting(c, st, { quiet: !!opts.resume });
     else { st.met = true; save(); }
   } else if (!st.name) {
     // 이름이 아직 정해지지 않은 채로 다시 들어왔다 → 재회 인사 대신 반말로 이름 짓기를 이어서 묻는다(2026-12-13 v13).
     st.lastSeen = Date.now();
     if (st.stage !== 'naming') st.stage = 'ask';
     save();
-    if (!opts.silent) await startNamingBack(c, st);
+    if (!opts.silent) await startNamingBack(c, st, prevSeen, { quiet: !!opts.resume });
   } else {
     st.lastSeen = Date.now();
     save();
     // 대화 기록이 있는 친구를 다시 선택해도 똑같이 먼저 말을 걸게 한다(2026-12-13 12:19·12:21 뮤즈 실기기 피드백).
     // 뒤로가기로 화면만 되살릴 때(opts.silent)는 인사를 다시 걸지 않는다.
-    if (!opts.silent) await startReunion(c, st);
+    if (!opts.silent) await startReunion(c, st, prevSeen, { quiet: !!opts.resume });
   }
   updateInviteBtn();
 }
@@ -1320,6 +1418,7 @@ function updateStageName() {
 function backHome(fromPop) {
   const wasInChat = el.chat.classList.contains('is-active');
   showVoiceNote('');
+  pendingResumeVoice = null;
   stopSpeaking();
   stopRec(false);
   busy = false;
@@ -1395,6 +1494,7 @@ function hideTyping() { const t = document.getElementById('typing'); if (t) t.re
 /* 첫 인사 소리가 나오지 않았을 때 — 사용자가 "소리가 안 나는 앱"으로 오해하지 않게
    채팅 화면에 한 번만 남긴다(2026-12-13 v14 뮤즈 피드백). 매 턴 반복하지 않는다. */
 let greetSoundNoticeShown = false;
+let muteNoticeShown = false;   // '소리가 꺼져 있어요' 안내를 이번 세션에 이미 보여 줬는지
 function showChatNotice(text) {
   const d = document.createElement('div');
   d.className = 'msg system';
@@ -1405,7 +1505,8 @@ function showChatNotice(text) {
 }
 function greetingSoundNotice(res) {
   if (greetSoundNoticeShown) return;
-  if (state.settings.soundWarnOff) return;           // 사용자가 소리 안내를 끔
+  if (state.settings.soundWarnOff) return;            // 사용자가 소리 안내를 끔
+  if (Date.now() - soundGuideAt < 4000) return;       // '소리 켜기' 안내 창이 방금 떴다
   const via = (res && res.via) || 'fail';
   if (via === 'muted' || via === 'empty') return;
   // 키가 없는 미리보기에서는 기기 음성이 정상이다 — 실패한 것만 알린다.
@@ -1419,32 +1520,106 @@ function greetingSoundNotice(res) {
     showChatNotice('인사 소리가 나오지 않았어요. 기기 소리를 켜고, 설정(⚙) → 소리 테스트로 확인해 볼 수 있어요.');
   }
 }
-async function startFirstMeeting(c, st) {
+async function startFirstMeeting(c, st, opts = {}) {
   // 이름이 아직 없으면 (기록이 비워졌더라도) 재회 인사가 아닌 반말 첫인사로 이름을 묻는다.
   const open = (!st.name || !st.met) ? c.opener : greetBack(c);
   const msg = { role: 'ai', text: open, ts: Date.now() };
   st.met = true;
   pushMsg(msg);
+  if (opts.quiet) { queueResumeVoice(open, c); save(); return; }
   await deliver([{ speakerId: c.id, text: open }], { greeting: true });
 }
 
-/* 이름이 없는 친구를 다시 열었을 때: 재회 인사 대신 반말로 이름 짓기를 이어서 묻는다. */
-async function startNamingBack(c, st) {
+/* ---------------------------------------------------------
+   재입장 첫마디 — 지금 시간대·얼마나 비었는지를 섞어 친구처럼 먼저 말을 건다(v15).
+   (2026-12-13 20:25 사용자: "바빴나보네? 이제 한가해졌어? 점심시간이면 이제 밥 먹어야지? 먼저 말을 해야지")
+--------------------------------------------------------- */
+/* h: 0~24 시간(소수) */
+function dayPartLines(h) {
+  if (h < 5) return ['새벽인데 안 자고 있었어?', '이 시간에 깨어 있는 사람 별로 없지 ㅋㅋ'];
+  if (h < 8.5) return ['아침인데 벌써 나왔어?', '이른 시간인데 부지런하네 ㅋㅋ 커피는 마셨어?'];
+  if (h < 11.5) return ['오전인데 좀 바쁘지 않아?', '오전에 잠깐 쉬는 거지?'];
+  if (h < 13.5) return ['점심시간인데 밥은 챙겨 먹었어?', '이 시간이면 밥 먹어야지 ㅋㅋ 뭐 먹을지 골랐어?'];
+  if (h < 17.5) return ['오후라 좀 나른하지 않아?', '커피 한 잔 하면서 잠깐 쉬자'];
+  if (h < 20.5) return ['저녁은 먹었어?', '오늘 하루도 고생 많았네'];
+  if (h < 21.5) return ['저녁 먹고 좀 한가해졌어?', '하루 마무리하는 중이야?'];
+  return ['이 시간까지 안 자고 뭐 해 ㅋㅋ', '잠이 안 와? 이 시간엔 조용하지'];
+}
+/* 얼마나 비었는지(gapMs)에 어울리는 먼저 건네는 말 — long: 오래 간격, short: 잠깐 비었음 */
+function awayLines(gapMs) {
+  if (!isFinite(gapMs)) return { long: ['오랜만이다 ㅋㅋ', '어이구, 오랜만에 얼굴 보네 ㅋㅋ'], short: [] };
+  if (gapMs >= 24 * 3600 * 1000) return { long: ['오랜만이다 ㅋㅋ', '한참 만이다 ㅋㅋ'], short: [] };
+  if (gapMs >= 60 * 60 * 1000) return { long: ['오랜만이다 ㅋㅋ'], short: [] };
+  if (gapMs >= 10 * 60 * 1000) return { long: [], short: ['바빴나 보네? 이제 좀 한가해졌어?', '한참 없다가 왔네 ㅋㅋ 뭐 하고 있었어?'] };
+  return { long: [], short: [] };
+}
+/* 지금 조건에서 나올 수 있는 재입장 첫마디 후보들 — 테스트와 실제 인사가 같은 규칙을 쓴다. */
+function reentryCandidates(c, gapMs, h, onlyOne) {
+  const day = dayPartLines(h);
+  const away = awayLines(gapMs);
+  const again = (Array.isArray(c.again) ? c.again : [c.again]).filter(Boolean);
+  const out = [];
+  // 오래 안 왔거나 잠깐 비었으면 그 말을 먼저(필요하면 시간대 인사와 이어서)
+  away.long.forEach((a) => {
+    if (!onlyOne) day.forEach((d) => out.push(`${a} ${d}`));
+    out.push(a);
+    if (!onlyOne) out.push(`${a} 그사이 별일 없었어?`);
+  });
+  away.short.forEach((a) => {
+    if (!onlyOne) day.forEach((d) => out.push(`${a} ${d}`));
+    out.push(a);
+  });
+  day.forEach((d) => out.push(d, d));
+  // 캐릭터별 재회 인사도 함께 섞어 매번 같은 말이 나오지 않게 한다.
+  // (이름을 묻는 재입장에서는 '또 왔네' 같은 재회 인사 없이 시간대·경과 말만 쓴다)
+  if (!onlyOne) again.forEach((a) => out.push(a));
+  return out;
+}
+/* 웃음 'ㅋㅋ'가 한 마디에 여러 번 나오면 읽을 때 지저분하다 — 첫 번째만 남긴다. */
+function tidyLine(s) {
+  let n = 0;
+  return String(s)
+    .replace(/\s*ㅋㅋ\s*/g, () => { n += 1; return n === 1 ? ' ㅋㅋ ' : ' '; })
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+function reentryOpener(c, st, gapMs, onlyOne) {
+  const d = new Date();
+  const h = d.getHours() + d.getMinutes() / 60;
+  const pool = reentryCandidates(c, gapMs, h, onlyOne);
+  let line = tidyLine(pick(pool));
+  if (pool.length > 1 && st.lastGreet && line === st.lastGreet) {
+    line = tidyLine(pick(pool.filter((x) => x !== st.lastGreet)));   // 바로 전 인사와 같은 말은 피한다
+  }
+  st.lastGreet = line;
+  return line;
+}
+
+/* 이름이 없는 친구를 다시 열었을 때: 시간대·경과 인사로 먼저 말을 건네고 이름 짓기를 이어서 묻는다. */
+async function startNamingBack(c, st, prevSeen, opts = {}) {
   // 다시 들어왔으면 중복 이름 확인 대기는 풀고 이름부터 새로 묻는다.
   st.dupPending = '';
-  // 마지막 말풍선이 이미 이름을 묻고 있으면 같은 질문을 또 쌓지 않고 그 말을 다시 건다.
   const last = [...st.history].reverse().find((m) => m.role === 'ai' && m.text);
   const asked = last && /이름/.test(last.text) && /(지어|불러|뭐라고)/.test(last.text);
-  if (asked) {
-    await deliver([{ speakerId: c.id, text: last.text }], { greeting: true });
-    save();
-    return;
-  }
-  const line = st.stage === 'naming'
+  const gapMs = prevSeen ? Date.now() - Number(prevSeen) : Infinity;
+  const justNow = gapMs < 6000;            // 나갔다가 바로 들어온 경우만 중복을 피한다
+  const ask = st.stage === 'naming'
     ? '아직 이름 안 정했지 ㅋㅋ 아까 말한 것 중에 골라도 되고, 새로 지어 줘도 돼!'
     : (c.nameAsk || '아 맞다, 나 아직 이름이 없잖아 ㅋㅋ 뭐라고 불러 줄래?');
+  let line;
+  if (justNow) {
+    // 정말 방금 이어진 경우: 같은 문장을 또 쌓지 않고 짧게 이어 간다.
+    line = asked
+      ? '아까 그 얘기, 내 이름 아직 안 정해 줬잖아 ㅋㅋ 뭐라고 불러 줄래?'
+      : ask;
+  } else {
+    const head = reentryOpener(c, st, gapMs, true);   // 이름 얘기 앞에는 한 마디만
+    const tail = String(ask).replace(/^(아 참|아 맞다|맞다)\s*,\s*/, '');
+    line = tidyLine(`${head} 참, ${tail}`);
+  }
   pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now() });
   save();
+  if (opts.quiet) { queueResumeVoice(line, c); return; }
   await deliver([{ speakerId: c.id, text: line }], { greeting: true });
 }
 
@@ -1454,9 +1629,12 @@ function greetBack(c) {
   const list = Array.isArray(c.again) ? c.again : [c.again];
   return pick(list.filter(Boolean));
 }
-async function startReunion(c, st) {
-  const line = greetBack(c);
+async function startReunion(c, st, prevSeen, opts = {}) {
+  const gapMs = prevSeen ? Date.now() - Number(prevSeen) : Infinity;
+  const line = reentryOpener(c, st, gapMs);
   pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now() });
+  save();
+  if (opts.quiet) { queueResumeVoice(line, c); return; }
   await deliver([{ speakerId: c.id, text: line }], { greeting: true });
 }
 
@@ -1868,6 +2046,7 @@ function classifyDupAnswer(text, pending) {
 async function send(text) {
   const c = byId(currentId);
   if (!c) return;
+  pendingResumeVoice = null;   // 예약된 입장 인사 소리는 사용자가 말을 걸면 버린다
   if (busy) {
     pendingText = String(text || '').trim();
     el.input.value = '';
@@ -2620,7 +2799,7 @@ el.mute.addEventListener('click', () => {
   el.mute.setAttribute('aria-checked', String(on));
   save();
   if (state.settings.muted) { stopSpeaking(); toast('소리를 껐어요. 글자로만 볼게요.'); }
-  else { unlockAudio(true); toast('소리를 켰어요.'); }
+  else { unlockAudio(true); flushResumeVoice(); toast('소리를 켰어요.'); }
 });
 
 el.form.addEventListener('submit', (e) => {
@@ -2698,7 +2877,20 @@ function boot() {
         body.querySelector('#intro-key').addEventListener('click', () => { closeModal(); setTimeout(() => openKeyModal(true), 150); });
       });
     }, 500);
+  } else {
+    // 마지막으로 대화하던 친구가 있으면 홈에서 멈추지 않고 그 방으로 바로 들어간다(v15).
+    setTimeout(resumeLastChat, 60);
   }
+}
+
+/* 마지막으로 대화하던 친구 방으로 바로 입장 — 홈은 앱 안의 < 버튼·뒤로가기로 언제든 볼 수 있다. */
+function resumeLastChat() {
+  const id = state.lastCharId;
+  if (!id || !byId(id) || currentId) return false;
+  const st = state.chars[id];
+  if (!st || !(st.name || (st.history && st.history.length))) return false;
+  openChat(id, { resume: true });
+  return true;
 }
 
 boot();

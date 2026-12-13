@@ -198,6 +198,18 @@ body {
   margin-top: 8px; display: inline-flex; align-items: center; gap: 5px;
   font-size: 12px; font-weight: 800; color: var(--accent); word-break: keep-all;
 }
+/* 이미 내 친구가 된 카드 — 홈에서 한눈에 구분되게(2026-12-13 v15) */
+.friend-card.is-mine {
+  border-color: color-mix(in srgb, var(--accent) 52%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent), var(--shadow-1);
+}
+.friend-card .mine-badge {
+  position: absolute; right: 10px; top: 10px; z-index: 3;
+  font-size: 11.5px; font-weight: 800; letter-spacing: .02em;
+  color: #2b1a06; background: var(--accent);
+  padding: 3px 9px; border-radius: 999px;
+}
+.home-title.is-mine { font-size: 31px; }
 
 .home-foot { margin-top: auto; padding-top: 14px; }
 .key-banner {
