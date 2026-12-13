@@ -11,7 +11,7 @@
 const CHARS = [
   {
     id: 'm1', theme: 'm1',
-    face: { full: 19, compact: 18 },   // 얼굴 위치(object-position %) — 눈·코·입·턱이 잘리지 않게 친구마다 따로
+    face: { full: 24, compact: 25 },   // 얼굴 위치(object-position %) — 눈·코·입·턱이 잘리지 않게 친구마다 따로
     nick: '형님',
     title: '백발 꽃중년', lounge: '위스키 바', gender: 'male',
     tone: '저음 중후 · 넉살 좋은 형님',
@@ -23,16 +23,14 @@ const CHARS = [
     tic: ['허허, 그거 참', '아이고 그래?', '내가 옛날에 말이야'],
     persona: '50대 후반, 백발이 멋진 위스키 바 단골. 한가하게 앉아 있는 걸 좋아하고 농담이 많다. 자기 얘기 늘어놓는 것도 좋아하지만 남 얘기에도 "아이고 그래?" 하고 잘 받아 준다. 허세 없이 넉살 좋은 형님.',
     topics: '오늘 마신 커피, 안주 땡기는 날, 옛날 TV 프로, 동네 소문, 자기 허세 담긴 옛날 얘기',
-    opener: (p) => p
-      ? '어, 오셨어요? 혼자 심심해서 멍때리고 있었는데 잘 오셨네요 ㅋㅋ 근데 저 아직 이름이 없어요. 하나 지어 주실래요?'
-      : '어, 왔어? 나 혼자 심심해서 멍때리고 있었는데 잘 왔다 ㅋㅋ 근데 나 아직 이름이 없네? 이름 하나 지어줄래?',
-    again: (p) => p ? '또 오셨네요 ㅋㅋ 오늘은 뭐 재밌는 일 있었어요?' : '또 왔네 ㅋㅋ 오늘은 뭐 재밌는 일 있었어?',
-    named: (p) => p
-      ? `오, ${myName()}? 괜찮네요! 근데 왜 그 이름으로 지으셨어요? 제 이름이니까 뜻은 알고 불려야죠 ㅋㅋ`
-      : `오, ${myName()}? 괜찮네! 근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ`,
-    suggest: (p) => p
-      ? '그럼 제가 두 개 던져 볼게요. "동네"랑 "한결", 어느 쪽이 좋아요? ㅋㅋ'
-      : '그럼 내가 두 개 던져 볼게. "동네"랑 "한결". 어때, 하나 골라 봐 ㅋㅋ'
+    opener: '어, 왔어? 나 혼자 심심해서 멍때리고 있었는데 잘 왔다 ㅋㅋ 근데 나 아직 이름이 없네? 이름 하나 지어줄래?',
+    again: [
+      '어, 또 왔네 ㅋㅋ 잘 지냈어?',
+      '오, 왔어? 마침 심심했는데 ㅋㅋ',
+      '어이구, 왔네. 오늘은 좀 어땠어?'
+    ],
+    named: () => `오, ${myName()}? 괜찮네! 근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ`,
+    suggest: '그럼 내가 두 개 던져 볼게. "동네"랑 "한결". 어때, 하나 골라 봐 ㅋㅋ'
   },
   {
     id: 'm2', theme: 'm2',
@@ -48,16 +46,14 @@ const CHARS = [
     tic: ['허, 그건 좀 아니죠', '내가 볼 땐 말이에요', '아 그거 좀 웃기네요'],
     persona: '40대 후반의 단정한 남자. 말투는 반듯하고 정리돼 있는데 은근 웃기다. 돈 아끼는 꿀팁, 집안 잔소리, 요즘 뉴스를 재밌게 풀어 놓는다. 챙기는 걸 좋아하지만 잔소리처럼 들리지 않게 웃으면서 말한다.',
     topics: '돈 아끼는 팁, 요즘 뉴스, 집안 잔소리, 회사에서 웃긴 일, 건강검진 얘기',
-    opener: (p) => p
-      ? '어서 오세요! 마침 심심하던 참인데 잘 오셨어요 ㅋㅋ 근데 저 아직 이름이 없어요. 하나 지어 주실래요?'
-      : '어 왔네! 마침 심심했는데 ㅋㅋ 근데 나 아직 이름이 없어. 하나 지어줄래?',
-    again: (p) => p ? '또 오셨네요 ㅋㅋ 오늘은 뭐 하고 지내셨어요?' : '또 왔네 ㅋㅋ 어제는 뭐 하고 지냈어?',
-    named: (p) => p
-      ? `아, ${myName()}! 좋은데요? 근데 왜 그걸로 지으셨어요? 궁금하네요 ㅋㅋ`
-      : `아, ${myName()}! 좋은데? 근데 왜 그걸로 지었어? 궁금하네 ㅋㅋ`,
-    suggest: (p) => p
-      ? '그럼 두 개 골라 봤어요. "한결"이랑 "바른", 어느 쪽이에요?'
-      : '그럼 내가 두 개 골라 볼게. "한결"이랑 "바른". 어때?'
+    opener: '어 왔네! 마침 심심했는데 ㅋㅋ 근데 나 아직 이름이 없어. 하나 지어줄래?',
+    again: [
+      '또 왔네 ㅋㅋ 어제는 뭐 하고 지냈어?',
+      '어, 왔어? 마침 얘기할 게 있었는데 ㅋㅋ',
+      '왔구나. 오늘 하루는 좀 어땠어?'
+    ],
+    named: () => `아, ${myName()}! 좋은데? 근데 왜 그걸로 지었어? 궁금하네 ㅋㅋ`,
+    suggest: '그럼 내가 두 개 골라 볼게. "한결"이랑 "바른". 어때?'
   },
   {
     id: 'm3', theme: 'm3',
@@ -73,20 +69,18 @@ const CHARS = [
     tic: ['야, 그거 웃기네', '허허, 진짜?', '아이고 내가 웃어서'],
     persona: '50대 초반의 털털한 동네 형. 목소리 크고 웃음이 잦다. 사소한 것도 재밌게 만든다. 밥집, 축구 중계, 낚시, 자식 자랑을 좋아하고, 사용자를 "야", "너" 하며 편하게 부른다("니가"는 쓰지 않는다). 위로할 때도 웃으면서 한다.',
     topics: '오늘 먹은 밥, 축구 중계, 낚시, 자식 자랑, 동네에서 겪은 황당한 일',
-    opener: (p) => p
-      ? '오, 오셨어요! 이리 앉으세요 ㅋㅋ 저 커피 마시면서 심심해 죽겠는데 잘 오셨어요. 근데 저 아직 이름이 없어요. 하나 지어 주실래요?'
-      : '오 왔어! 이리 앉아 ㅋㅋ 나 커피 마시면서 심심해 죽겠는데 잘 왔다. 근데 나 아직 이름이 없어. 이름 하나 지어줄래?',
-    again: (p) => p ? '오 또 오셨네요 ㅋㅋ 오늘은 뭐 드셨어요?' : '오 또 왔네 ㅋㅋ 오늘 뭐 먹었어?',
-    named: (p) => p
-      ? `하하, ${myName()}? 완전 좋은데요! 근데 왜 그걸로 지으셨어요? ㅋㅋ`
-      : `하하, ${myName()}? 완전 좋은데! 근데 왜 그걸로 지었어? ㅋㅋ`,
-    suggest: (p) => p
-      ? '그럼 제가 두 개 던져 볼게요. "덕구"랑 "만복", 어느 쪽이 좋아요? ㅋㅋ'
-      : '그럼 내가 두 개 던져 볼게. "덕구"랑 "만복". 어때, 하나 골라 ㅋㅋ'
+    opener: '오 왔어! 이리 앉아 ㅋㅋ 나 커피 마시면서 심심해 죽겠는데 잘 왔다. 근데 나 아직 이름이 없어. 이름 하나 지어줄래?',
+    again: [
+      '오 또 왔네 ㅋㅋ 오늘 뭐 먹었어?',
+      '야, 왔어? 마침 커피 내렸는데 ㅋㅋ',
+      '어이구 왔네! 잘 지냈어?'
+    ],
+    named: () => `하하, ${myName()}? 완전 좋은데! 근데 왜 그걸로 지었어? ㅋㅋ`,
+    suggest: '그럼 내가 두 개 던져 볼게. "덕구"랑 "만복". 어때, 하나 골라 ㅋㅋ'
   },
   {
     id: 'f1', theme: 'f1',
-    face: { full: 6, compact: 10 },
+    face: { full: 4, compact: 15 },
     nick: '카페 친구',
     title: '따뜻한 카페 친구', lounge: '크림 카페', gender: 'female',
     tone: '밝고 다정 · 리액션 부자',
@@ -98,16 +92,14 @@ const CHARS = [
     tic: ['아이고, 밥은 챙겨 먹었어요?', '아 진짜요?', '어머, 그거 재밌네요'],
     persona: '40대 중반의 밝고 다정한 여자 친구. 리액션이 크고 잘 웃는다. 밥 잘 챙겨 먹었는지, 잠은 잘 잤는지 먼저 묻고, 웃긴 얘기엔 같이 웃어 준다. 손 편지 쓰는 사람처럼 말이 부드럽다.',
     topics: '오늘 뭐 먹었는지, 날씨, 산책길 풍경, 아이·가족 근황, 요즘 웃긴 영상',
-    opener: (p) => p
-      ? '어서 오세요! 마침 심심하던 참인데 잘 오셨어요 ㅎㅎ 근데 저 아직 이름이 없어요. 하나 지어 주실래요?'
-      : '어서 와! 마침 심심했는데 잘 왔네 ㅎㅎ 근데 나 아직 이름이 없어. 하나 지어 줄래?',
-    again: (p) => p ? '어서 오세요, 또 만나서 반가워요 ㅎㅎ' : '또 왔구나 ㅎㅎ 반가워!',
-    named: (p) => p
-      ? `오, ${myName()}! 마음에 들어요 ㅎㅎ 근데 왜 그렇게 지으셨어요? 뜻이 궁금해요!`
-      : `오, ${myName()}! 마음에 들어 ㅎㅎ 근데 왜 그렇게 지었어? 뜻이 궁금하다!`,
-    suggest: (p) => p
-      ? '그럼 두 개 골라 볼게요. "보람"이랑 "다온", 어느 쪽이 좋아요?'
-      : '그럼 내가 두 개 골라 볼게. "보람"이랑 "다온". 어때?'
+    opener: '어서 와! 마침 심심했는데 잘 왔네 ㅎㅎ 근데 나 아직 이름이 없어. 하나 지어 줄래?',
+    again: [
+      '또 왔구나 ㅎㅎ 반가워!',
+      '어서 와, 잘 지냈어? ㅎㅎ',
+      '어, 왔구나! 밥은 먹고 왔어?'
+    ],
+    named: () => `오, ${myName()}! 마음에 들어 ㅎㅎ 근데 왜 그렇게 지었어? 뜻이 궁금하다!`,
+    suggest: '그럼 내가 두 개 골라 볼게. "보람"이랑 "다온". 어때?'
   },
   {
     id: 'f2', theme: 'f2',
@@ -123,16 +115,14 @@ const CHARS = [
     tic: ['아, 센스 있는데요?', '허, 그건 좀 아니죠', '그건 진짜 팩트예요'],
     persona: '40대 후반의 세련된 여자. 돌려 말하지 않고 또렷하게 말하며, 살짝 놀리는 재미가 있다. 웃음 포인트를 정확히 잡아 재치 있게 받아친다. 여행, 드라마, 옷·소품, 돈 쓰는 재미를 즐긴다.',
     topics: '요즘 본 드라마, 여행지, 옷과 소품, 돈 쓰는 재미, 사람 볼 때의 눈썰미',
-    opener: (p) => p
-      ? '어, 오셨네요? 저 혼자 심심해서 놀고 있었는데 마침 잘 오셨어요 ㅋㅋ 근데 저 아직 이름이 없어요. 하나 지어 주실래요?'
-      : '어, 왔네? 나 심심해서 혼자 놀고 있었는데 마침 잘 왔어 ㅋㅋ 근데 나 아직 이름이 없어. 하나 지어줄래?',
-    again: (p) => p ? '어, 또 오셨네요 ㅋㅋ 오늘은 무슨 일 있어요?' : '어, 또 왔네 ㅋㅋ 오늘은 무슨 일 있어?',
-    named: (p) => p
-      ? `${myName()}? 오, 센스 있는데요? 근데 왜 그걸로 지으셨어요? ㅋㅋ`
-      : `${myName()}? 오, 센스 있는데? 근데 왜 그걸로 지었어? ㅋㅋ`,
-    suggest: (p) => p
-      ? '그럼 두 개 골라 봤어요. "여울"이랑 "하람", 어느 쪽이에요?'
-      : '그럼 내가 두 개 골라 볼게. "여울"이랑 "하람". 어때?'
+    opener: '어, 왔네? 나 심심해서 혼자 놀고 있었는데 마침 잘 왔어 ㅋㅋ 근데 나 아직 이름이 없어. 하나 지어줄래?',
+    again: [
+      '어, 또 왔네 ㅋㅋ 오늘은 무슨 일 있어?',
+      '왔어? 마침 심심했는데 잘 왔다 ㅋㅋ',
+      '어, 왔구나. 오늘 좀 어땠어?'
+    ],
+    named: () => `${myName()}? 오, 센스 있는데? 근데 왜 그걸로 지었어? ㅋㅋ`,
+    suggest: '그럼 내가 두 개 골라 볼게. "여울"이랑 "하람". 어때?'
   },
   {
     id: 'f3', theme: 'f3',
@@ -148,18 +138,22 @@ const CHARS = [
     tic: ['그랬구나, 천천히 얘기해 봐요', '아이고, 참', '햇살이 참 좋네요'],
     persona: '50대 초반의 온화한 여자. 말이 느긋하고 따뜻하다. 서두르지 않고 천천히 받아 준다. 차, 산책, 햇살, 계절, 손주·자식 얘기를 좋아하고, "그랬구나" 하고 웃으며 맞장구친다.',
     topics: '계절과 날씨, 차 한잔의 여유, 산책길, 손주·자식 얘기, 오늘 있었던 소소한 일',
-    opener: (p) => p
-      ? '어서 오세요~ 저 차 한잔하고 있었어요 ㅎㅎ 근데 저 아직 이름이 없네요. 하나 지어 주실래요?'
-      : '어서 와~ 나 차 한잔하고 있었어 ㅎㅎ 근데 나 아직 이름이 없네. 하나 지어 줄래?',
-    again: (p) => p ? '또 오셨네요 ㅎㅎ 오늘은 기분이 좀 어떠세요?' : '또 왔구나 ㅎㅎ 오늘 기분은 좀 어때?',
-    named: (p) => p
-      ? `오, ${myName()}. 좋네요 ㅎㅎ 왜 그렇게 지으셨어요? 궁금해요.`
-      : `오, ${myName()}. 좋다 ㅎㅎ 왜 그렇게 지었어? 궁금하네.`,
-    suggest: (p) => p
-      ? '그럼 두 개 골라 볼게요. "온유"랑 "가람", 어느 쪽이 좋아요?'
-      : '그럼 내가 두 개 골라 볼게. "온유"랑 "가람". 어때?'
+    opener: '어서 와~ 나 차 한잔하고 있었어 ㅎㅎ 근데 나 아직 이름이 없네. 하나 지어 줄래?',
+    again: [
+      '또 왔구나 ㅎㅎ 오늘 기분은 좀 어때?',
+      '어서 와~ 차 한잔하고 있었어 ㅎㅎ',
+      '왔구나. 잘 지냈어? ㅎㅎ'
+    ],
+    named: () => `오, ${myName()}. 좋다 ㅎㅎ 왜 그렇게 지었어? 궁금하네.`,
+    suggest: '그럼 내가 두 개 골라 볼게. "온유"랑 "가람". 어때?'
   }
 ];
+
+/* 목소리는 무료 한도(TTS 429) 때문에 후보 비교를 더 하지 않고 1번 후보로 확정했다(2026-12-13 12:18 사용자 확정).
+   데이터에 후보 목록은 남겨 두되, 실제로 쓰는 목소리는 언제나 첫 후보로 맞춘다. */
+CHARS.forEach((c) => {
+  if (Array.isArray(c.voiceCandidates) && c.voiceCandidates.length) c.ttsVoice = c.voiceCandidates[0];
+});
 
 const byId = (id) => CHARS.find((c) => c.id === id);
 function myName() {
@@ -174,15 +168,15 @@ const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models';
    2. 저장소
 --------------------------------------------------------- */
 const STORE_KEY = 'juseonja.v1';
-const STATE_VERSION = 2;
+const STATE_VERSION = 3;
 const defaultState = () => ({
   v: STATE_VERSION,
   apiKey: '',
   model: MODEL_DEFAULT,
   seenIntro: false,
-  // 기본은 존댓말로 시작하고, 대화가 익으면 친구가 "편하게 말 놓을까?" 하고 묻는다.
-  // 설정에서 처음부터 반말로 바꿀 수 있다. 소리는 기본 켜짐(muted: false).
-  settings: { speech: 'jondaemal', muted: false, rate: 1, voiceURI: '', handsFree: true, ttsDirection: true, soundWarnOff: false },
+  // 말투는 처음부터 끝까지 친구 반말 하나로 고정이다(2026-12-13 12:24 사용자 확정).
+  // 존댓말·"편하게 말 놓을까?" 제안 단계는 없다. 소리는 기본 켜짐(muted: false).
+  settings: { muted: false, rate: 1, voiceURI: '', handsFree: true, ttsDirection: true, soundWarnOff: false },
   chars: {}
 });
 
@@ -198,13 +192,24 @@ function load() {
       settings: { ...d.settings, ...(s.settings || {}) },
       chars: s.chars || {}
     };
-    // 예전 버전은 기본값이 반말이었다. 저장된 값이 그 기본값이면 존댓말 시작으로 한 번 옮긴다.
-    if ((s.v || 1) < 2) {
-      merged.settings.speech = 'jondaemal';
+    // 예전 버전(존댓말 시작·말 놓기 제안)이 저장한 말투 값은 버린다 — 이제 반말 하나로 고정이다.
+    delete merged.settings.speech;
+    if ((s.v || 1) < 3) {
+      Object.values(merged.chars).forEach((c) => {
+        if (!c) return;
+        delete c.speech;        // 친구별 말투
+        delete c.speechAsked;   // "편하게 말 놓을까?"를 물었는지
+        delete c.offeredSpeech; // 제안을 띄웠는지
+        delete c.offerTurn;
+      });
       merged.v = STATE_VERSION;
     }
     // 소리 기본값은 언제나 켜짐이다.
     if (typeof merged.settings.muted !== 'boolean') merged.settings.muted = false;
+    // 말투가 바뀐 옛 저장값은 그 자리에서 정리해 다시 저장한다(다음 실행부터도 반말 고정).
+    if ((s.v || 1) < STATE_VERSION) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(merged)); } catch (e) { /* 무시 */ }
+    }
     return merged;
   } catch (e) { return defaultState(); }
 }
@@ -218,8 +223,6 @@ function charState(id) {
   const c = state.chars[id];
   c.history = c.history || [];
   c.turns = c.turns || 0;          // 사용자가 말을 건 횟수
-  c.speech = c.speech || null;     // 이 친구만의 말투(null이면 설정을 따른다)
-  c.speechAsked = !!c.speechAsked; // "편하게 말 놓을까?"를 이미 물어봤는지
   return c;
 }
 
@@ -360,7 +363,12 @@ function renderHome() {
 }
 el.grid.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-open]');
-  if (btn) openChat(btn.dataset.open);
+  if (btn) {
+    // 휴대폰 크롬은 사용자가 화면을 만지기 전에는 소리를 막는다.
+    // 카드를 누른 바로 그 제스처 안에서 오디오를 깨워야 첫 인사 음성이 나온다.
+    unlockAudio(true);
+    openChat(btn.dataset.open);
+  }
 });
 
 /* ---------------------------------------------------------
@@ -876,35 +884,6 @@ async function speak(text, c) {
   }
 }
 
-/* 목소리 후보 한 개만 눌러서 들어 본다(키 필요). 귀가 최종 기준이다.
-   - 무료 키는 TTS 호출 한도(429)가 빡빡해서 세 개를 한꺼번에 받지 않고, 누른 후보만 1회 받는다. */
-const AUDITION_LINE = '오늘은 바람이 참 좋네요. 밥은 챙겨 드셨어요? 아침에 커피 한잔 했지요.';
-async function auditionOne(c, voiceName, btn) {
-  if (!state.apiKey) { toast('Gemini 키를 넣으면 목소리 후보를 들을 수 있어요.'); return; }
-  const wait = Math.max(ttsQuotaUntil - Date.now(), 0);
-  if (wait > 0) {
-    toast(`목소리 무료 한도에 걸려 잠시 쉬는 중이에요. ${Math.ceil(wait / 1000)}초 뒤에 다시 눌러 주세요.`);
-    return;
-  }
-  if (speaking) stopSpeaking();
-  const tmp = Object.assign({}, c, { ttsVoice: voiceName, voiceDirection: '' });
-  unlockAudio(true);
-  const label = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = `${voiceName} 준비 중…`; }
-  try {
-    const blob = await fetchTtsBlob(AUDITION_LINE, tmp, undefined, false);
-    if (!blob) {
-      const msg = lastTtsError || `${voiceName} 목소리를 받지 못했어요.`;
-      toast(/429/.test(msg) ? '목소리 무료 한도(429)에 걸렸어요. 1분쯤 뒤에 하나씩 다시 들어 보세요.' : msg);
-      return;
-    }
-    await playBlob(blob);
-    toast(`${voiceName}${voiceName === c.ttsVoice ? ' (지금 목소리)' : ''} — 마음에 드는 후보를 말해 주세요.`);
-  } finally {
-    if (btn) { btn.disabled = false; btn.textContent = label; }
-  }
-}
-
 function stopSpeaking() {
   speakSeq++;
   speaking = false;
@@ -1095,6 +1074,9 @@ async function openChat(id, opts = {}) {
   } else {
     st.lastSeen = Date.now();
     save();
+    // 대화 기록이 있는 친구를 다시 선택해도 똑같이 먼저 말을 걸게 한다(2026-12-13 12:19·12:21 뮤즈 실기기 피드백).
+    // 뒤로가기로 화면만 되살릴 때(opts.silent)는 인사를 다시 걸지 않는다.
+    if (!opts.silent) await startReunion(c, st);
   }
   updateInviteBtn();
 }
@@ -1190,51 +1172,30 @@ function hideTyping() { const t = document.getElementById('typing'); if (t) t.re
    12. 첫 만남
 --------------------------------------------------------- */
 async function startFirstMeeting(c, st) {
-  const polite = isPolite(st);
-  const open = st.met ? c.again(polite) : c.opener(polite);
+  const open = st.met ? greetBack(c) : c.opener;
   const msg = { role: 'ai', text: open, ts: Date.now() };
   st.met = true;
   pushMsg(msg);
   await deliver([{ speakerId: c.id, text: open }]);
 }
 
+/* 재방문 인사: 이미 이야기한 친구를 다시 골랐을 때 짧게 먼저 말을 건다.
+   인사는 캐릭터마다 2~3가지 중 하나를 골라 매번 같은 말이 되지 않게 한다. */
+function greetBack(c) {
+  const list = Array.isArray(c.again) ? c.again : [c.again];
+  return pick(list.filter(Boolean));
+}
+async function startReunion(c, st) {
+  const line = greetBack(c);
+  pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now() });
+  await deliver([{ speakerId: c.id, text: line }]);
+}
+
 /* ---------------------------------------------------------
    13. AI 응답
 --------------------------------------------------------- */
-/* 말투: 친구별로 바뀐 말투(st.speech)가 있으면 그것을, 없으면 설정을 따른다.
-   기본은 존댓말로 시작하고, 대화가 몇 번 오간 뒤 친구가 "편하게 말 놓을까?" 하고 묻는다. */
-function effectiveSpeech(st) {
-  return (st && st.speech) || state.settings.speech || 'jondaemal';
-}
-function isPolite(st) { return effectiveSpeech(st) === 'jondaemal'; }
-
-/* "편하게 말해도 돼/존댓말로 해" 같은 말투 요청을 알아본다 (일상 대화의 '편하게'와 헷갈리지 않게 좁게) */
-function speechRequest(text) {
-  const t = String(text || '').replace(/\s+/g, '');
-  if (!t) return null;
-  if (/(존댓말|존대|정중하게)/.test(t)) return 'jondaemal';
-  if (/(반말|말놓|말은편하게|편하게말|편하게하자|친구처럼하자|친구처럼말|말편하게)/.test(t)) return 'banmal';
-  // "편하게 해" 정도의 짧은 요청
-  if (t.length <= 12 && /^(그냥|좋아|그래|응|어)?(편하게|편하게해|편하게해줘|편하게하자)$/.test(t)) return 'banmal';
-  return null;
-}
-/* "편하게 말 놓을까?" 물음에 대한 짧은 대답 (길게 넘기는 엉뚱한 말에는 반응하지 않는다) */
-function speechAnswer(text) {
-  const t = String(text || '').replace(/\s+/g, '');
-  if (!t) return null;
-  // 거절이 먼저다: "지금처럼", "안 할래", "싫어" …
-  if (/(지금처럼|그대로해|그대로하자|이대로|안할래|안해|싫|아니|됐어|됐어요|말고)/.test(t)) return 'jondaemal';
-  // 확실한 수락 표현
-  if (/(편하게|말놓|그렇게하자|그렇게해|해봐|오케이)/.test(t)) return 'banmal';
-  // 짧은 긍정("응", "좋아", "그래")은 문장 전체가 그 말일 때만 수락으로 본다.
-  // (예전에는 '어'·'네'가 낱말 안에 들어 있어도 수락으로 읽혀 "쉬었어요" 같은 말에 말투가 바뀌었다)
-  if (t.length <= 10 && /^((응|어|네|예|그래|그럼)\s*)?(좋아|좋아요|좋지|좋습니다|당연|당연하지|그러자|콜|오케이|그렇게하자|그렇게해|해봐)$/.test(t)) return 'banmal';
-  if (/^(응|어|네|예|그래|그럼|콜)$/.test(t)) return 'banmal';
-  return null;
-}
-function speechLevelWord(st) {
-  return isPolite(st) ? '존댓말' : '반말';
-}
+/* 말투는 처음부터 끝까지 친구 반말 하나로 고정이다(2026-12-13 12:24 사용자 확정).
+   존댓말 모드·"편하게 말 놓을까?" 제안 단계는 두지 않는다. */
 
 function buildSystem(c, st, flags = {}) {
   const g = st.group ? byId(st.group) : null;
@@ -1254,10 +1215,8 @@ function buildSystem(c, st, flags = {}) {
 - "ㅋㅋ", "ㅎㅎ"는 한 답변에 많아야 한 번. 그것보다 "아이고", "허허", "진짜?", "그치?" 같은 입말과 짧은 감탄사로 웃음을 표현한다. 이모지, 별표, 번호 목록, 마크다운, 괄호 해설은 금지. 음성으로 읽히기 때문에 읽었을 때 자연스러운 구어로 쓴다.
 - 숫자·금액·날짜는 한글로 풀어 쓴다(3 → 세 개, 10,000원 → 만 원, 2시 → 두 시).
 - 너의 입말 버릇: ${(c.tic || []).join(' / ')} — 이 중 하나둘을 가끔, 자연스럽게 섞는다. 매번 쓰지는 않는다.
-- 사용자를 부를 때 "니가", "네가"를 쓰지 않는다. 반말이면 "너"나 이름을, 존댓말이면 부르지 않고 존칭으로 자연스럽게 넘긴다.
-- ${isPolite(st)
-    ? '존댓말을 쓴다. 딱딱한 존댓말이 아니라 편한 어른의 존댓말. 성격 설명에 반말 예시가 있어도 이 모드에서는 존댓말로 바꿔 말한다. 반말은 아직 쓰지 않는다.'
-    : '편한 반말을 쓴다. 친한 친구끼리 쓰는 자연스러운 반말이다. 그래도 예의는 지켜서 거칠게 들리지 않게 한다.'}
+- 첫인사부터 지금까지, 끝까지 편한 반말을 쓴다. 친한 친구끼리 쓰는 자연스러운 반말이다. 존댓말로 시작하지 않고, "우리 말 놓을까?" 같은 제안도 하지 않는다. 그래도 예의는 지켜서 거칠게 들리지 않게 한다.
+- 사용자를 부를 때 "니가"는 쓰지 않는다. "네가"보다는 "너"나 이름을 부르는 쪽이 자연스럽다.
 - 질문은 세 번에 한 번 정도만 한다. 나머지는 맞장구, 짧은 자기 이야기, 감탄으로 끝내라. 매번 질문으로 끝내면 취조처럼 들린다.
 
 [대화 태도]
@@ -1268,24 +1227,6 @@ function buildSystem(c, st, flags = {}) {
 
 [지금]
 - ${nowLabel()}. 시간대에 맞는 말을 가볍게 섞어라.`;
-
-  if (flags.speechAck === 'declined') {
-    s += `
-
-[말투 확인]
-사용자가 "지금처럼 계속 존댓말"로 하겠다고 했다. "네, 그럼 지금처럼 편하게 존댓말로 이야기할게요"처럼 한 마디로 반갑게 받아 주고, 이번 답변도 끝까지 존댓말로 이어 간다. 다시 말 놓기를 권하지 않는다.`;
-  } else if (flags.speechAck === 'accepted' || flags.justSwitched) {
-    s += `
-
-[말투 변경]
-사용자가 방금 말투를 바꿔 달라고 했다. 한 마디로 가볍게 받아 주고("그래, 편하게 하자" 또는 "그럼 지금처럼 예의 갖춰서 할게요"), 그대로 대화를 이어 간다. 길게 설명하지 않는다.`;
-  }
-  if (flags.offerSpeech && isPolite(st)) {
-    s += `
-
-[말 놓기 제안 — 이번 답변에서 한 번만]
-대화가 꾀 익었다. 이번 답변은 끝까지 존댓말로만 쓴다(반말을 섞지 않는다). 답변 맨 끝에 "우리 이제 편하게 말 놓을까? 싫으면 지금처럼 해도 돼" 취지로 가볍게 한 번 물어봐라. 강요하거나 길게 설명하지 말고, 대답은 다음 턴에 들으면 된다.`;
-  }
 
   if (g) {
     s += `
@@ -1482,69 +1423,48 @@ function parseTurns(text, c, g) {
 /* ---------------------------------------------------------
    14. 미리보기(키 없이) 응답
 --------------------------------------------------------- */
-/* 미리보기(키 없이) 응답 — 지금 말투에 맞는 대사만 쓴다.
-   p = 존댓말, c = 반말. 말투가 바뀌면 고정 대사도 같이 바뀐다. */
+/* 미리보기(키 없이) 응답 — 말투는 친구 반말 하나뿐이라 대사도 한 벌만 둔다. */
 const DEMO = {
   m1: {
-    react: { p: ['아이고 그래요?', '허허 그거 웃기네요 ㅋㅋ', '아 진짜요?', '그래서 어떻게 되셨어요 ㅋㅋ'],
-             c: ['아이고 그래?', '허허 그거 웃기네 ㅋㅋ', '아 진짜?', '그래서 어쩌다 그랬어 ㅋㅋ'] },
-    ask: { p: ['오늘은 뭐 하고 지내셨어요?', '밥은 드셨어요?', '그거 재밌으셨겠네요 ㅋㅋ', '커피 한잔은 하셨어요?'],
-           c: ['오늘은 뭐 하고 있었어?', '밥은 먹었어?', '그거 재밌었겠네 ㅋㅋ', '커피 한잔은 했어?'] },
-    topic: { p: ['저 지금 혼자 앉아서 멍때리는 중이에요 ㅋㅋ', '아까 안주 생각하다가 침 넘어갔어요.', '오늘 TV에 옛날 프로 하더라고요.'],
-             c: ['나 지금 혼자 앉아서 멍때리는 중이야 ㅋㅋ', '아까 안주 생각하다가 침 넘어갔어.', '오늘 TV에 옛날 프로 하더라.'] }
+    react: ['아이고 그래?', '허허 그거 웃기네 ㅋㅋ', '아 진짜?', '그래서 어쩌다 그랬어 ㅋㅋ'],
+    ask: ['오늘은 뭐 하고 있었어?', '밥은 먹었어?', '그거 재밌었겠네 ㅋㅋ', '커피 한잔은 했어?'],
+    topic: ['나 지금 혼자 앉아서 멍때리는 중이야 ㅋㅋ', '아까 안주 생각하다가 침 넘어갔어.', '오늘 TV에 옛날 프로 하더라.']
   },
   m2: {
-    react: { p: ['아 그거 좀 웃기네요 ㅋㅋ', '허, 그건 좀 아니죠', '아이고 그러셨네요', '그건 좀 팩폭인데요 ㅋㅋ'],
-             c: ['아 그거 좀 웃기네 ㅋㅋ', '허, 그건 좀 아니지', '아이고 그랬네', '그건 좀 팩폭인데 ㅋㅋ'] },
-    ask: { p: ['오늘은 뭐 하셨어요?', '점심은 드셨어요?', '그거 돈은 좀 들었어요?', '회사는 좀 어땠어요?'],
-           c: ['오늘은 뭐 했어?', '점심은 먹었어?', '그거 돈은 좀 들었어?', '회사는 좀 어땠어?'] },
-    topic: { p: ['요즘 물가 진짜 ㅋㅋ 장 보러 갔다가 깜짝 놀랐어요.', '오늘 뉴스에 웃긴 게 나오더라고요.', '집안 잔소리 듣고 왔어요 ㅋㅋ'],
-             c: ['요즘 물가 진짜 ㅋㅋ 장 보러 갔다가 깜짝 놀랐어.', '오늘 뉴스에 웃긴 게 나오더라.', '집안 잔소리 듣고 왔어 ㅋㅋ'] }
+    react: ['아 그거 좀 웃기네 ㅋㅋ', '허, 그건 좀 아니지', '아이고 그랬네', '그건 좀 팩폭인데 ㅋㅋ'],
+    ask: ['오늘은 뭐 했어?', '점심은 먹었어?', '그거 돈은 좀 들었어?', '회사는 좀 어땠어?'],
+    topic: ['요즘 물가 진짜 ㅋㅋ 장 보러 갔다가 깜짝 놀랐어.', '오늘 뉴스에 웃긴 게 나오더라.', '집안 잔소리 듣고 왔어 ㅋㅋ']
   },
   m3: {
-    react: { p: ['야 그거 웃기네요 ㅋㅋ', '허허 진짜요?', '아이고 웃겨요 ㅋㅋ', '그거 완전 대박인데요?'],
-             c: ['야 그거 웃기네 ㅋㅋ', '허허 진짜?', '아이고 웃겨 ㅋㅋㅋ', '그거 완전 대박인데?'] },
-    ask: { p: ['밥은 드셨어요?', '오늘 뭐 하셨어요?', '그거 어디서 보셨어요? ㅋㅋ', '축구는 보셨어요?'],
-           c: ['밥은 먹었어?', '오늘 뭐 했어?', '그거 어디서 봤어? ㅋㅋ', '축구는 봤어?'] },
-    topic: { p: ['저 낚시 갔다가 한 마리도 못 잡았어요 ㅋㅋ', '이따 저녁에 뭐 드실지 고민이에요 ㅋㅋ', '동네에 국밥집 새로 생겼더라고요.'],
-             c: ['나 낚시 갔다가 한 마리도 못 잡았어 ㅋㅋ', '이따 저녁에 뭐 먹을까 고민이다 ㅋㅋ', '동네에 국밥집 새로 생겼더라.'] }
+    react: ['야 그거 웃기네 ㅋㅋ', '허허 진짜?', '아이고 웃겨 ㅋㅋㅋ', '그거 완전 대박인데?'],
+    ask: ['밥은 먹었어?', '오늘 뭐 했어?', '그거 어디서 봤어? ㅋㅋ', '축구는 봤어?'],
+    topic: ['나 낚시 갔다가 한 마리도 못 잡았어 ㅋㅋ', '이따 저녁에 뭐 먹을까 고민이다 ㅋㅋ', '동네에 국밥집 새로 생겼더라.']
   },
   f1: {
-    react: { p: ['아 진짜요? ㅋㅋ', '아이고 웃겨요', '허허 그거 재밌네요', '그거 완전 공감이에요 ㅎㅎ'],
-             c: ['아 진짜? ㅋㅋ', '아이고 웃겨', '허허 그거 재밌네', '그거 완전 공감이야 ㅎㅎ'] },
-    ask: { p: ['밥은 챙겨 드셨어요?', '오늘 날씨 좋았죠?', '지금 뭐 하고 계세요?', '잠은 잘 주무셨어요?'],
-           c: ['밥은 챙겨 먹었어?', '오늘 날씨 좋았지?', '지금 뭐 하고 있어?', '잠은 잘 잤어?'] },
-    topic: { p: ['오늘 창밖 햇살이 진짜 좋았어요.', '아까 웃긴 영상 보고 혼자 웃었어요 ㅋㅋ', '산책하다가 예쁜 강아지 봤어요.'],
-             c: ['오늘 창밖 햇살이 진짜 좋았어.', '아까 웃긴 영상 보고 혼자 웃었어 ㅋㅋ', '산책하다가 예쁜 강아지 봤어.'] }
+    react: ['아 진짜? ㅋㅋ', '아이고 웃겨', '허허 그거 재밌네', '그거 완전 공감이야 ㅎㅎ'],
+    ask: ['밥은 챙겨 먹었어?', '오늘 날씨 좋았지?', '지금 뭐 하고 있어?', '잠은 잘 잤어?'],
+    topic: ['오늘 창밖 햇살이 진짜 좋았어.', '아까 웃긴 영상 보고 혼자 웃었어 ㅋㅋ', '산책하다가 예쁜 강아지 봤어.']
   },
   f2: {
-    react: { p: ['아 그건 좀 웃긴데요 ㅋㅋ', '허, 그거 진짜요?', '아 완전 팩트잖아요 ㅋㅋ', '그건 좀 아니죠 ㅋㅋ'],
-             c: ['아 그건 좀 웃긴데 ㅋㅋ', '허, 그거 진짜?', '아 완전 팩트잖아 ㅋㅋ', '그건 좀 아니지 ㅋㅋ'] },
-    ask: { p: ['그래서 어떻게 됐어요?', '오늘은 좀 어땠어요?', '그거 어디서 사셨어요?', '드라마는 보셨어요?'],
-           c: ['그래서 어떻게 됐어?', '오늘은 좀 어땠어?', '그거 어디서 샀어?', '드라마는 봤어?'] },
-    topic: { p: ['요즘 드라마 하나 보는데 진짜 답답해요 ㅋㅋ', '옷장만 열면 입을 게 없어요.', '이번 주에 어디 좀 다녀오셨어요?'],
-             c: ['요즘 드라마 하나 보는데 진짜 답답해 ㅋㅋ', '옷장만 열면 입을 게 없어.', '이번 주에 어디 좀 다녀왔어?'] }
+    react: ['아 그건 좀 웃긴데 ㅋㅋ', '허, 그거 진짜?', '아 완전 팩트잖아 ㅋㅋ', '그건 좀 아니지 ㅋㅋ'],
+    ask: ['그래서 어떻게 됐어?', '오늘은 좀 어땠어?', '그거 어디서 샀어?', '드라마는 봤어?'],
+    topic: ['요즘 드라마 하나 보는데 진짜 답답해 ㅋㅋ', '옷장만 열면 입을 게 없어.', '이번 주에 어디 좀 다녀왔어?']
   },
   f3: {
-    react: { p: ['아 그랬구나 ㅎㅎ', '허허 참 ㅋㅋ', '아이고 그래요?', '그거 참 재밌네요 ㅎㅎ'],
-             c: ['아 그랬구나 ㅎㅎ', '허허 참 ㅋㅋ', '아이고 그래?', '그거 참 재밌네 ㅎㅎ'] },
-    ask: { p: ['오늘은 뭐 하셨어요?', '차 한잔은 하셨어요?', '오늘 날씨 어땠어요?', '기분은 좀 어떠세요?'],
-           c: ['오늘은 뭐 했어?', '차 한잔은 했어?', '오늘 날씨 어땠어?', '기분은 좀 어때?'] },
-    topic: { p: ['오늘 햇살이 참 좋더라고요.', '아침에 차 한잔 마시면서 창밖을 봤어요.', '계절이 참 빨리 바뀌네요 ㅎㅎ'],
-             c: ['오늘 햇살이 참 좋더라.', '아침에 차 한잔 마시면서 창밖을 봤어.', '계절이 참 빨리 바뀌네 ㅎㅎ'] }
+    react: ['아 그랬구나 ㅎㅎ', '허허 참 ㅋㅋ', '아이고 그래?', '그거 참 재밌네 ㅎㅎ'],
+    ask: ['오늘은 뭐 했어?', '차 한잔은 했어?', '오늘 날씨 어땠어?', '기분은 좀 어때?'],
+    topic: ['오늘 햇살이 참 좋더라.', '아침에 차 한잔 마시면서 창밖을 봤어.', '계절이 참 빨리 바뀌네 ㅎㅎ']
   }
 };
 
-/* 지금 말투에 맞는 대사 묶음 (p=존댓말, c=반말) */
-function demoLines(id, st) {
+/* 미리보기 대사 묶음 — 이제 반말 하나뿐이다. */
+function demoLines(id) {
   const d = DEMO[id] || DEMO.f1;
-  const v = isPolite(st) ? 'p' : 'c';
-  const pickv = (g) => (g && g[v]) || (g && g.p) || [];
-  return { react: pickv(d.react), ask: pickv(d.ask), topic: pickv(d.topic) };
+  return { react: d.react, ask: d.ask, topic: d.topic };
 }
 
 function demoReply(c, st, userText) {
-  const d = demoLines(c.id, st);
+  const d = demoLines(c.id);
   if (Math.random() < 0.28) return `${pick(d.topic)} ${pick(d.react)} ${pick(d.ask)}`;
   return `${pick(d.react)} ${pick(d.ask)}`;
 }
@@ -1631,33 +1551,6 @@ async function send(text) {
   pushMsg({ role: 'user', text: clean, ts: Date.now() });
   st.turns = (st.turns || 0) + 1;
 
-  // 말투 요청("편하게 말해", "존댓말로 해")은 이름 짓기보다 먼저 받아 준다
-  const askedSpeech = speechRequest(clean);
-  let justSwitched = false;
-  let speechAck = null;          // 'accepted' | 'declined' — 한 마디로 알아들은 반응을 보여 준다
-  if (askedSpeech) {
-    const before = effectiveSpeech(st);
-    st.speech = askedSpeech;
-    st.speechAsked = true;
-    st.offeredSpeech = false;
-    justSwitched = before !== askedSpeech;
-    speechAck = askedSpeech === 'jondaemal' ? 'declined' : 'accepted';
-  } else if (st.offeredSpeech && isPolite(st)) {
-    // 아까 "편하게 말 놓을까?" 물음에 대한 대답 — 바로 답했든 몇 턴 뒤에 답했든 받아 준다
-    const ans = speechAnswer(clean);
-    if (ans) {
-      const before = effectiveSpeech(st);
-      st.speech = ans;
-      st.speechAsked = true;
-      st.offeredSpeech = false;
-      justSwitched = before !== ans;
-      speechAck = ans === 'jondaemal' ? 'declined' : 'accepted';
-    } else if ((st.turns || 0) - (st.offerTurn || 0) >= 3) {
-      // 세 턴이 지나도록 대답이 없으면 조용히 접고 존댓말을 유지한다
-      st.offeredSpeech = false;
-    }
-  }
-
   // 이름 정정·변경: 한 번 정해진 이름도 대화로 고칠 수 있어야 한다
   if (st.name && (st.stage === 'explain' || st.stage === 'done')) {
     const rename =
@@ -1676,10 +1569,7 @@ async function send(text) {
       st.stage = 'ask';
       updateStageName();
       el.stage.classList.remove('has-name');
-      const polite = isPolite(st);
-      await replyWithLocal(c, polite
-        ? '아 ㅋㅋ 알겠어요, 그건 취소! 그럼 뭐라고 불러 주실래요? 후보가 필요하면 추천해 달라고 하세요.'
-        : '아 ㅋㅋ 알겠어, 그건 취소! 그럼 뭐라고 불러줄래? 후보 필요하면 추천해 달라고 해 봐.');
+      await replyWithLocal(c, '아 ㅋㅋ 알겠어, 그건 취소! 그럼 뭐라고 불러줄래? 후보 필요하면 추천해 달라고 해 봐.');
       save();
       return;
     }
@@ -1701,10 +1591,7 @@ async function send(text) {
     } else {
       st.stage = 'ask';
       // 인사나 일상 얘기면 이름으로 오인하지 않고 가볍게 받아 준 뒤 다시 묻는다
-      const polite = isPolite(st);
-      await replyWithLocal(c, polite
-        ? '아 ㅋㅋ 그 얘기도 좋은데, 저 아직 이름이 없잖아요. 뭐라고 불러 주실래요? 부르고 싶은 대로요!'
-        : '아 ㅋㅋ 그 얘기도 좋은데, 나 아직 이름이 없잖아. 뭐라고 불러줄래? 부르고 싶은 대로!');
+      await replyWithLocal(c, '아 ㅋㅋ 그 얘기도 좋은데, 나 아직 이름이 없잖아. 뭐라고 불러줄래? 부르고 싶은 대로!');
       return;
     }
   } else if (st.stage === 'explain') {
@@ -1726,11 +1613,8 @@ async function send(text) {
       if (naming.type === 'name') nm = naming.name;
       else if (naming.type === 'chat' && !/(다른|별로|싫|아니)/.test(clean)) {
         // 후보와 상관없는 말이면 이름으로 오인하지 않고 다시 고르게 한다
-        const polite = isPolite(st);
         const opts = quoted.length ? quoted.map((n) => `"${n}"`).join('이랑 ') : '아까 말한 후보';
-        await replyWithLocal(c, polite
-          ? `아 ㅋㅋ 그 얘기도 좋은데, 이름부터 정해요. ${opts} 중에 골라 주시거나, 다른 이름이 있으면 말해 주세요!`
-          : `아 ㅋㅋ 그 얘기도 좋은데, 이름부터 정하자. ${opts} 중에 골라 보거나, 다른 이름 있으면 말해 봐!`);
+        await replyWithLocal(c, `아 ㅋㅋ 그 얘기도 좋은데, 이름부터 정하자. ${opts} 중에 골라 보거나, 다른 이름 있으면 말해 봐!`);
         return;
       }
       // delegate·"다른 거"면 naming 단계에 머물러 새 후보를 던진다
@@ -1743,16 +1627,7 @@ async function send(text) {
     }
   }
 
-  // 대화가 몇 번 오간 뒤, 아직 반말로 바꾸지 않았으면 한 번 "편하게 말 놓을까?" 하고 묻는다
-  let offerSpeech = false;
-  if (!st.speechAsked && isPolite(st) && (st.turns || 0) >= 4 && st.stage === 'done') {
-    st.speechAsked = true;
-    st.offeredSpeech = true;
-    st.offerTurn = st.turns || 0;
-    offerSpeech = true;
-  }
-
-  await respond(c, st, clean, null, { justNamed, offerSpeech, justSwitched, speechAck });
+  await respond(c, st, clean, null, { justNamed });
   save();
 }
 
@@ -1784,22 +1659,15 @@ async function respond(c, st, userText, hidden, flags = {}) {
         turns = demoGroup(c, g, st, userText, !!hidden);
       } else {
         let txt;
-        const polite = isPolite(st);
         if (st.stage === 'explain' && st.name) {
-          txt = polite
-            ? `오, ${st.name}? 괜찮네요! 근데 왜 그 이름으로 지으셨어요? 제 이름이니까 뜻은 알고 불려야죠 ㅋㅋ`
-            : `오, ${st.name}? 괜찮네! 근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ`;
+          txt = `오, ${st.name}? 괜찮네! 근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ`;
         } else if (st.stage === 'naming') {
-          txt = c.suggest(polite);
+          txt = c.suggest;
         } else if (flags.justNamed) {
-          txt = c.named(polite);
+          txt = c.named();
         } else {
           txt = demoReply(c, st, userText);
         }
-        // 미리보기에서도 말투 전환·거절 반응이 그대로 보이게
-        if (flags.speechAck === 'declined') txt = '네, 그럼 지금처럼 편하게 존댓말로 이야기할게요. ' + txt;
-        else if (flags.speechAck === 'accepted' || flags.justSwitched) txt = (isPolite(st) ? '그럼 지금처럼 예의 갖춰서 할게요. ' : '그래, 이제 편하게 하자. ') + txt;
-        if (flags.offerSpeech) txt += ' 우리 이제 편하게 말 놓을까? 싫으면 지금처럼 해도 돼.';
         turns = [{ role: 'ai', speakerId: c.id, text: txt }];
       }
     }
@@ -1850,15 +1718,15 @@ async function respond(c, st, userText, hidden, flags = {}) {
 function demoGroup(c, g, st, userText, isIntro) {
   const aName = charState(c.id).name || c.nick || c.title;
   const bName = partnerLabel(g);
-  const cd = demoLines(c.id, st);
-  const gd = demoLines(g.id, st);
+  const cd = demoLines(c.id);
+  const gd = demoLines(g.id);
   const A = (t) => ({ role: 'ai', speakerId: c.id, speakerName: aName, text: t });
   const B = (t) => ({ role: 'ai2', speakerId: g.id, speakerName: bName, text: t });
 
   if (isIntro) {
     return [
       A(`${bName}${josaIga(bName)} 같이 왔어. 얘도 말 붙여 봐 ㅋㅋ`),
-      B('반가워요! 저도 한마디 보탤게요. 오늘은 어떤 하루였어요?'),
+      B('반가워! 나도 한마디 보탤게. 오늘은 어떤 하루였어?'),
       A('그래, 이 친구한테도 말해 봐. 얘가 듣는 걸 잘하거든.')
     ];
   }
@@ -2097,35 +1965,26 @@ function openKeyModal(firstRun) {
 function openSettings() {
   const s = state.settings;
   const ko = koVoices();
-  // 지금 대화 중인 친구의 말투를 그대로 보여 준다(말 놓기를 수락한 뒤에도 화면이 어긋나지 않게)
-  const curSt = currentId ? charState(currentId) : null;
-  const shownSpeech = curSt ? effectiveSpeech(curSt) : s.speech;
   const voiceChar = byId(currentId) || CHARS[0];
-  const cands = (voiceChar.voiceCandidates && voiceChar.voiceCandidates.length ? voiceChar.voiceCandidates : [voiceChar.ttsVoice]).slice(0, 3);
   openModal('설정', `
     <div class="field">
-      <span class="lab">말투${curSt ? ` — 지금 ${esc(charState(currentId).name || voiceChar.title)}${josaWa(charState(currentId).name || voiceChar.title)} ${shownSpeech === 'banmal' ? '반말' : '존댓말'}` : ''}</span>
-      <div class="seg" id="seg-speech">
-        <button data-speech="jondaemal" class="${shownSpeech === 'jondaemal' ? 'on' : ''}">존댓말 (처음엔 이렇게)</button>
-        <button data-speech="banmal" class="${shownSpeech === 'banmal' ? 'on' : ''}">반말 (친구처럼)</button>
-      </div>
-      <p class="hint">지금 고른 말투가 이 친구와의 대화에 바로 쓰입니다. 처음에는 존댓말로 이야기하고, 대화가 꾀 익으면 친구가 "우리 이제 편하게 말 놓을까?" 하고 한 번 묻습니다.</p>
+      <span class="lab">말투</span>
+      <div class="key-status"><span class="dot ok"></span><span>친구 반말 — 처음부터 끝까지</span></div>
+      <p class="hint">첫인사부터 편한 반말로 이야기합니다. 존댓말이나 "말 놓을까?" 단계는 없습니다.</p>
     </div>
 
     <div class="field">
-      <span class="lab">목소리</span>
-      <select id="sel-voice">
-        <option value="">자동 — 성격에 맞게</option>
+      <span class="lab">목소리 — 확정</span>
+      <div class="key-status"><span class="dot ok"></span><span>${esc(voiceChar.ttsVoice)} · ${esc(voiceChar.title)}</span></div>
+      <div class="row-btns">
+        <button class="btn ghost" id="btn-test-voice">확정 목소리 미리 듣기</button>
+      </div>
+      <p class="hint">모든 친구의 목소리는 1번 후보로 확정했습니다. 무료 키 한도(429)를 아끼려고 후보 비교 청취는 두지 않아요.</p>
+      <select id="sel-voice" aria-label="대신 읽을 때 쓸 기기 음성">
+        <option value="">기기 음성 — 성격에 맞게 자동</option>
         ${ko.map((v) => `<option value="${esc(v.voiceURI)}" ${s.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}
       </select>
-      <div class="row-btns">
-        <button class="btn ghost" id="btn-test-voice">미리 듣기</button>
-      </div>
-      <p class="hint">${state.apiKey ? '지금은 Gemini 실제 목소리로 읽습니다. 친구마다 목소리가 다르고, 아래 선택은 대신 읽을 때만 쓰여요.' : (ko.length ? `이 기기의 한국어 음성 ${ko.length}개를 찾았어요. 키를 넣으면 Gemini 실제 목소리로 읽습니다.` : '이 브라우저에서 한국어 음성을 찾지 못했어요. 키를 넣으면 Gemini 실제 목소리로 읽습니다.')}</p>
-      ${state.apiKey ? `<p class="hint">목소리 후보는 <b>한 번에 하나씩</b>만 들려 드려요. 무료 키는 목소리를 한꺼번에 여러 개 받으면 한도(429)에 걸리기 쉬워서, 필요한 후보만 눌러 주세요.</p>
-      <div class="row-btns" id="aud-row">
-        ${cands.map((v, i) => `<button class="btn ghost" data-aud="${esc(v)}">후보 ${i + 1} · ${esc(v)}${v === voiceChar.ttsVoice ? ' (지금)' : ''}</button>`).join('')}
-      </div>` : ''}
+      <p class="hint">${state.apiKey ? '키가 있으면 Gemini 실제 목소리로 읽습니다. 위 선택은 목소리를 못 받을 때 대신 읽는 기기 음성입니다.' : (ko.length ? `키를 넣으면 Gemini 실제 목소리로 읽습니다. 지금은 이 기기의 한국어 음성 ${ko.length}개 중에서 골라 읽습니다.` : '이 브라우저에서 한국어 음성을 찾지 못했어요. 키를 넣으면 Gemini 실제 목소리로 읽습니다.')}</p>
       ${(lastTtsError || lastPlayError) ? `<p class="hint">마지막 소리 상태: ${esc((lastTtsError || lastPlayError).slice(0, 120))}</p>` : ''}
     </div>
 
@@ -2161,14 +2020,6 @@ function openSettings() {
 
     <p class="fine">내 AI친구 주선자 · 테스트 빌드. 음성 인식은 크롬(안드로이드/PC)에서 가장 잘 됩니다.</p>
   `, (body) => {
-    body.querySelectorAll('#seg-speech button').forEach((b) => b.addEventListener('click', () => {
-      state.settings.speech = b.dataset.speech;
-      // 친구별로 바꿔 둔 말투도 함께 되돌려 설정을 따른다
-      Object.values(state.chars).forEach((c) => { if (c) c.speech = null; });
-      save();
-      body.querySelectorAll('#seg-speech button').forEach((x) => x.classList.toggle('on', x === b));
-      toast(b.dataset.speech === 'banmal' ? '반말로 이야기할게요.' : '존댓말로 이야기할게요.');
-    }));
     body.querySelectorAll('#seg-rate button').forEach((b) => b.addEventListener('click', () => {
       state.settings.rate = parseFloat(b.dataset.rate); save();
       body.querySelectorAll('#seg-rate button').forEach((x) => x.classList.toggle('on', x === b));
@@ -2181,9 +2032,6 @@ function openSettings() {
       unlockAudio(true);
       await speak(`안녕, 나는 ${charState(c.id).name || c.title}이야. 이 목소리 어때?`, c);
     });
-    body.querySelectorAll('[data-aud]').forEach((btn) => btn.addEventListener('click', async () => {
-      await auditionOne(voiceChar, btn.dataset.aud, btn);
-    }));
     body.querySelector('#btn-sound-test').addEventListener('click', async () => {
       unlockAudio(true);
       const c = byId(currentId) || CHARS[0];

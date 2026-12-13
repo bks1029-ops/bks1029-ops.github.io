@@ -226,8 +226,12 @@ body {
 .portrait-wrap {
   position: relative; border-radius: 26px; overflow: hidden;
   box-shadow: var(--shadow-2); background: #1c1410;
-  transition: height .38s ease, border-radius .3s ease;
-  height: clamp(170px, 30vh, 265px);
+  transition: border-radius .3s ease;
+  /* 높이를 화면 높이(vh)에 매달면 데스크톱의 넓은 휴대폰형 배너에서 사진이 훨씬 크게 확대되어
+     얼굴 아랫부분이 잘린다. 폭에 비례한 비율로 두어 모바일·데스크톱이 같은 구도로 보이게 한다. */
+  aspect-ratio: 20 / 13;
+  height: auto;
+  max-height: 40vh;
 }
 .stage-img {
   width: 100%; height: 100%; object-fit: cover;
@@ -418,10 +422,10 @@ body {
 .send:active { transform: scale(.94); }
 
 /* 대화가 길어져도 얼굴은 온전하게: 얇은 배너로 줄이지 않는다 */
-.stage.compact .portrait-wrap { height: clamp(158px, 23vh, 198px); border-radius: 20px; }
+.stage.compact .portrait-wrap { aspect-ratio: 20 / 10.7; max-height: 32vh; border-radius: 20px; }
 .stage.compact .stage-img { object-position: 50% var(--face-yc, 14%); }
 /* 대화 중 이름표는 얼굴을 가리지 않게 오른쪽 아래(어깨 쪽)로 내린다 */
-.stage.compact .stage-name { left: auto; right: 12px; top: auto; bottom: 10px; transform: none; font-size: 12.5px; padding: 3px 10px; }
+.stage.compact .stage-name { left: auto; right: 12px; top: 10px; bottom: auto; transform: none; font-size: 12.5px; padding: 3px 10px; }
 .stage.compact .wave { height: 26px; margin-top: 2px; }
 .stage.compact .caption { font-size: 13.5px; min-height: 20px; }
 
