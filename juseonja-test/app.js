@@ -1357,6 +1357,8 @@ async function startFirstMeeting(c, st) {
 
 /* 이름이 없는 친구를 다시 열었을 때: 재회 인사 대신 반말로 이름 짓기를 이어서 묻는다. */
 async function startNamingBack(c, st) {
+  // 다시 들어왔으면 중복 이름 확인 대기는 풀고 이름부터 새로 묻는다.
+  st.dupPending = '';
   // 마지막 말풍선이 이미 이름을 묻고 있으면 같은 질문을 또 쌓지 않고 그 말을 다시 건다.
   const last = [...st.history].reverse().find((m) => m.role === 'ai' && m.text);
   const asked = last && /이름/.test(last.text) && /(지어|불러|뭐라고)/.test(last.text);
