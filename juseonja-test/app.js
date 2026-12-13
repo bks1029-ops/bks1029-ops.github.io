@@ -2531,9 +2531,11 @@ function openSettings() {
     const clearBtns = body.querySelector('#clear-btns');
     const confirmChat = body.querySelector('#confirm-clear-chat');
     const confirmAll = body.querySelector('#confirm-clear-all');
+    let confirmTrigger = null;
     function showConfirm(box, btn) {
       [confirmChat, confirmAll].forEach((b) => { if (b && b !== box) b.hidden = true; });
       if (!box) return;
+      confirmTrigger = btn || null;
       box.hidden = false;
       if (btn) btn.setAttribute('aria-expanded', 'true');
       if (clearBtns) clearBtns.style.display = 'none';
@@ -2545,7 +2547,8 @@ function openSettings() {
       [confirmChat, confirmAll].forEach((b) => { if (b) b.hidden = true; });
       body.querySelectorAll('#clear-btns [aria-expanded]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
       if (clearBtns) clearBtns.style.display = '';
-      const back = body.querySelector('#btn-clear-all');
+      const back = confirmTrigger || body.querySelector('#btn-clear-all');
+      confirmTrigger = null;
       if (back) { try { back.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
     }
     const clearChatBtn = body.querySelector('#btn-clear-chat');
