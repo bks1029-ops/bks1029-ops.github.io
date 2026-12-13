@@ -1277,6 +1277,7 @@ function canRestart() {
 function startRec(auto) {
   if (!SR) { showMicGuide('unsupported'); return; }
   if (speaking) return;
+  pendingResumeVoice = null;   // 말을 시작하면 예약된 입장 인사는 버린다(듣는 중에 끼어들지 않게)
   if (!rec) rec = initRec();
   if (!rec) return;
   try {
