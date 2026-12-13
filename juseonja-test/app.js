@@ -215,9 +215,24 @@ const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models';
    2. 저장소
 --------------------------------------------------------- */
 const STORE_KEY = 'juseonja.v1';
-const STATE_VERSION = 3;
+const STATE_VERSION = 4;
 /* 옛 버전(존댓말 시절)의 첫 인사·재회 인사를 알아보는 표식 */
 const OLD_POLITE_GREETING = /(안녕하세요|어서 오세요|어서 와요|뵙네요|오셨네요|지내셨어요|반가워요|계셨어요|어떠세요|지어 주시겠|지어 주실래|지어 줄래요|지어 주세요|불러 주시는 대로|불러 주세요)/;
+/* 가장 최근에 이야기한 친구 찾기 — v15 이전 기기에는 lastCharId가 저장돼 있지 않다(v16). */
+function mostRecentCharId(chars) {
+  let best = '';
+  let bestAt = -1;
+  CHARS.forEach((c) => {
+    const st = chars && chars[c.id];
+    if (!st) return;
+    if (!(st.name || (Array.isArray(st.history) && st.history.length))) return;
+    const msgs = Array.isArray(st.history) ? st.history : [];
+    const lastTs = msgs.reduce((m, x) => Math.max(m, Number(x && x.ts) || 0), 0);
+    const at = Math.max(lastTs, Number(st.lastSeen) || 0);
+    if (at > bestAt) { bestAt = at; best = c.id; }
+  });
+  return best;
+}
 const defaultState = () => ({
   v: STATE_VERSION,
   apiKey: '',
@@ -245,7 +260,7 @@ function load() {
     };
     // 예전 버전(존댓말 시작·말 놓기 제안)이 저장한 말투 값은 버린다 — 이제 반말 하나로 고정이다.
     delete merged.settings.speech;
-    if ((s.v || 1) < 3) {
+    if ((s.v || 1) < STATE_VERSION) {
       Object.values(merged.chars).forEach((c) => {
         if (!c) return;
         delete c.speech;        // 친구별 말투
@@ -253,6 +268,9 @@ function load() {
         delete c.offeredSpeech; // 제안을 띄웠는지
         delete c.offerTurn;
       });
+      // v15 이전 기기는 '마지막 대화 친구'를 저장하지 않아 바로 입장이 되지 않았다.
+      // 이미 대화 기록이 있으면 그중 가장 최근 친구를 찾아 기억해, 다음에 열 때 그 방으로 들어간다(v16).
+      if (!merged.lastCharId) merged.lastCharId = mostRecentCharId(merged.chars);
       merged.v = STATE_VERSION;
     }
     // 소리 기본값은 언제나 켜짐이다.
@@ -376,10 +394,43 @@ function toast(msg, opts) {
     });
   }
   el.toast.classList.add('show');
+  positionToast();
   clearTimeout(toastTimer);
   clearTimeout(toastClearTimer);
-  toastTimer = setTimeout(hideToast, act ? 6000 : 2200);
+  toastTimer = setTimeout(hideToast, act ? 5600 : 2200);
 }
+/* 토스트 위치 — 설정 창이 열려 있으면 창 아래 버튼들을 가리지 않게 비켜 둔다(v16).
+   · 넓은 화면: 창 오른쪽 빈 자리에 띄운다.
+   · 좁은 화면: 창 위쪽 가림막 자리에 띄운다. */
+function positionToast() {
+  if (!el.toast) return;
+  const t = el.toast;
+  const modalOpen = !!(el.modalRoot && !el.modalRoot.hidden);
+  t.classList.toggle('over-modal', modalOpen);
+  const r = modalOpen ? el.modal.getBoundingClientRect() : null;
+  const sideRoom = r ? window.innerWidth - r.right : 0;
+  const side = !!r && sideRoom >= 120;
+  t.classList.toggle('toast-side', side);
+  if (!r) {
+    t.style.top = ''; t.style.bottom = ''; t.style.left = ''; t.style.right = ''; t.style.transform = ''; t.style.maxWidth = '';
+    return;
+  }
+  if (side) {
+    t.style.top = Math.max(16, Math.round(r.top + 8)) + 'px';
+    t.style.left = 'auto';
+    t.style.right = '20px';
+    t.style.transform = 'none';
+    t.style.maxWidth = Math.max(220, Math.min(360, sideRoom - 32)) + 'px';
+  } else {
+    t.style.top = Math.max(10, Math.round(r.top - 56)) + 'px';
+    t.style.left = '50%';
+    t.style.right = 'auto';
+    t.style.transform = '';
+    t.style.maxWidth = 'min(92vw, 460px)';
+  }
+  t.style.bottom = 'auto';
+}
+window.addEventListener('resize', () => positionToast());
 /* 사라질 때 글자까지 지운다 — 투명해진 토스트 문구가 화면·읽기 목록에 몇 분씩 남지 않게(2026-12-13 v14). */
 function hideToast() {
   clearTimeout(toastTimer);
@@ -505,12 +556,16 @@ function renderHomeTitle() {
 /* 홈 상단 안내 문구 — 이름을 지어 준 친구가 있으면 그 상태에 맞게 바꾼다(2026-12-13 v14 뮤즈 피드백). */
 function renderHomeSub() {
   if (!el.homeSub) return;
-  const names = CHARS.map((c) => state.chars[c.id] && state.chars[c.id].name).filter(Boolean);
-  if (!names.length) {
+  const named = CHARS.map((c) => ({ c, name: (state.chars[c.id] && state.chars[c.id].name) || '' })).filter((x) => x.name);
+  if (!named.length) {
     el.homeSub.innerHTML = '친구를 고르면 <b>먼저 말을 걸어옵니다.</b><br />이름은 아직 없어요 — 당신이 지어 주세요.';
     return;
   }
-  const shown = names.slice(0, 3).join(' · ') + (names.length > 3 ? ` 외 ${names.length - 3}명` : '');
+  // 같은 이름을 여러 친구에게 지어 줬으면 상단에서 구분되게 캐릭터를 함께 쓴다(v16).
+  const counts = {};
+  named.forEach((x) => { const k = normName(x.name); counts[k] = (counts[k] || 0) + 1; });
+  const labels = named.map((x) => (counts[normName(x.name)] > 1 ? `${x.name}(${x.c.title})` : x.name));
+  const shown = labels.slice(0, 3).join(' · ') + (labels.length > 3 ? ` 외 ${labels.length - 3}명` : '');
   el.homeSub.innerHTML = `다른 친구도 둘러볼까요?<br />이름을 지어 준 친구: <b>${esc(shown)}</b>`;
 }
 el.grid.addEventListener('click', (e) => {
@@ -750,7 +805,18 @@ function flushResumeVoice(ev) {
   const p = pendingResumeVoice;
   pendingResumeVoice = null;
   unlockAudio(true);
-  speak(p.text, byId(p.id) || byId(currentId));
+  clearChatNotice('resume-sound');   // '화면을 한 번 누르면…' 안내는 할 일을 다 했으니 내린다(v16)
+  const c = byId(p.id) || byId(currentId);
+  Promise.resolve(speakGreetingQuiet(p.text, c)).then((res) => {
+    // 첫 터치 뒤에도 소리가 안 났으면 '다시 듣기'로 이어지는 실패 안내로 바꾼다(v16).
+    if (!res || res.ok) return;
+    if (res.via === 'muted' || res.via === 'empty' || res.via === 'blocked') return;
+    if (state.settings.soundWarnOff) return;
+    if (resumeSoundNoticeShown) return;    // 같은 안내는 이번 세션에 1회만
+    resumeSoundNoticeShown = true;
+    soundWarnShown = true;
+    showGreetFailNotice('resume-sound', p.text, c);
+  }).catch(() => {});
 }
 
 /* 소리가 막혔을 때: 조용히 넘어가지 않고 한 번만 안내한다 */
@@ -1377,7 +1443,7 @@ async function openChat(id, opts = {}) {
     muteNoticeShown = true;
     showChatNotice('지금 소리가 꺼져 있어요. 아래 [소리] 스위치를 켜면 목소리가 나와요.');
   } else if (!opts.silent && opts.resume && !state.settings.muted) {
-    showChatNotice('화면을 한 번 누르면 목소리로도 들려드려요.');
+    showChatNotice('화면을 한 번 누르면 목소리로도 들려드려요.', { key: 'resume-sound' });
   }
 
   if (!st.history.length) {
@@ -1496,15 +1562,54 @@ function hideTyping() { const t = document.getElementById('typing'); if (t) t.re
    채팅 화면에 한 번만 남긴다(2026-12-13 v14 뮤즈 피드백). 매 턴 반복하지 않는다. */
 let greetSoundNoticeShown = false;
 let muteNoticeShown = false;   // '소리가 꺼져 있어요' 안내를 이번 세션에 이미 보여 줬는지
-function showChatNotice(text) {
+let resumeSoundNoticeShown = false;  // 첫 터치 뒤 인사 소리 실패 안내를 이번 세션에 이미 보여 줬는지
+/* 화면 전용 안내 한 줄. opts.key로 같은 안내를 지우거나 바꿀 수 있고,
+   opts.retry를 주면 [다시 듣기] 버튼을 붙인다(v16). */
+function showChatNotice(text, opts = {}) {
   const d = document.createElement('div');
   d.className = 'msg system';
   d.dataset.ephemeral = '1';        // 대화 기록으로 저장하지 않는 화면 전용 안내
-  d.innerHTML = `<div class="chip notice" role="status">${esc(text)}</div>`;
+  if (opts.key) d.dataset.noticeKey = opts.key;
+  const act = opts.retry ? `<button class="notice-act" type="button">${esc(opts.retryLabel || '다시 듣기')}</button>` : '';
+  d.innerHTML = `<div class="chip notice" role="status">${esc(text)}${act}</div>`;
   el.log.appendChild(d);
   el.log.scrollTop = el.log.scrollHeight;
+  if (opts.retry && opts.retry.fn) {
+    const b = d.querySelector('.notice-act');
+    if (b) b.addEventListener('click', (e) => { e.stopPropagation(); opts.retry.fn(d); });
+  }
+  return d;
 }
-function greetingSoundNotice(res) {
+function clearChatNotice(key) {
+  if (!key) return;
+  el.log.querySelectorAll('.msg[data-notice-key]').forEach((n) => {
+    if (n.dataset.noticeKey === key) n.remove();
+  });
+}
+/* 인사 소리가 나오지 않았을 때: 실패를 알리고 [다시 듣기]로 한 번 더 시도할 수 있게 한다(2026-12-14 v16). */
+function showGreetFailNotice(key, line, c) {
+  showChatNotice('인사 소리가 나오지 않았어요. 기기 소리를 켜고 [다시 듣기]를 눌러 보세요.', {
+    key,
+    retry: { fn: (node) => retryGreeting(node, key, line, c) }
+  });
+}
+/* 인사 소리 실패는 채팅 화면 안내([다시 듣기])로만 알린다 — 같은 상황에 토스트를 겹쳐 띄우지 않는다(v16). */
+async function speakGreetingQuiet(text, c) {
+  speakingGreeting = true;
+  try { return await speak(text, c); } finally { speakingGreeting = false; }
+}
+async function retryGreeting(node, key, line, c) {
+  if (node) node.remove();
+  unlockAudio(true);
+  const res = await speakGreetingQuiet(line, byId(c && c.id) || byId(currentId));
+  if (res && res.ok) return;                     // 들렸으면 안내를 더 남기지 않는다
+  if (res && (res.via === 'muted' || res.via === 'empty' || res.via === 'blocked')) return;
+  showChatNotice('아직 인사 소리가 나오지 않아요. 설정(⚙) → 소리 테스트에서 확인해 볼 수 있어요.', {
+    key,
+    retry: { fn: (n) => retryGreeting(n, key, line, c) }
+  });
+}
+function greetingSoundNotice(res, text, c) {
   if (greetSoundNoticeShown) return;
   if (state.settings.soundWarnOff) return;            // 사용자가 소리 안내를 끔
   if (Date.now() - soundGuideAt < 4000) return;       // '소리 켜기' 안내 창이 방금 떴다
@@ -1516,15 +1621,16 @@ function greetingSoundNotice(res) {
   greetSoundNoticeShown = true;
   soundWarnShown = true;                             // 같은 상황에 토스트는 한 번 더 띄우지 않는다
   if (via === 'local') {
-    showChatNotice('지금은 AI 목소리 대신 이 기기의 음성으로 인사했어요. 소리는 나오고 있으니 걱정 마세요.');
+    showChatNotice('지금은 AI 목소리 대신 이 기기의 음성으로 인사했어요. 소리는 나오고 있으니 걱정 마세요.', { key: 'greet-sound' });
   } else {
-    showChatNotice('인사 소리가 나오지 않았어요. 기기 소리를 켜고, 설정(⚙) → 소리 테스트로 확인해 볼 수 있어요.');
+    // not-allowed 말고 다른 실패(synthesis-failed 등)에도 다시 들을 길을 준다(v16).
+    showGreetFailNotice('greet-sound', text, c);
   }
 }
 async function startFirstMeeting(c, st, opts = {}) {
   // 이름이 아직 없으면 (기록이 비워졌더라도) 재회 인사가 아닌 반말 첫인사로 이름을 묻는다.
   const open = (!st.name || !st.met) ? c.opener : greetBack(c);
-  const msg = { role: 'ai', text: open, ts: Date.now() };
+  const msg = { role: 'ai', text: open, ts: Date.now(), greet: true };
   st.met = true;
   pushMsg(msg);
   if (opts.quiet) { queueResumeVoice(open, c); save(); return; }
@@ -1535,7 +1641,7 @@ async function startFirstMeeting(c, st, opts = {}) {
    재입장 첫마디 — 지금 시간대·얼마나 비었는지를 섞어 친구처럼 먼저 말을 건다(v15).
    (2026-12-13 20:25 사용자: "바빴나보네? 이제 한가해졌어? 점심시간이면 이제 밥 먹어야지? 먼저 말을 해야지")
 --------------------------------------------------------- */
-/* h: 0~24 시간(소수) */
+/* h: 0~24 시간(소수) — 30분 단위 빈틈이 없도록 시간대를 이어 붙인다(v16). */
 function dayPartLines(h) {
   if (h < 5) return ['새벽인데 안 자고 있었어?', '이 시간에 깨어 있는 사람 별로 없지 ㅋㅋ'];
   if (h < 8.5) return ['아침인데 벌써 나왔어?', '이른 시간인데 부지런하네 ㅋㅋ 커피는 마셨어?'];
@@ -1543,8 +1649,9 @@ function dayPartLines(h) {
   if (h < 13.5) return ['점심시간인데 밥은 챙겨 먹었어?', '이 시간이면 밥 먹어야지 ㅋㅋ 뭐 먹을지 골랐어?'];
   if (h < 17.5) return ['오후라 좀 나른하지 않아?', '커피 한 잔 하면서 잠깐 쉬자'];
   if (h < 20.5) return ['저녁은 먹었어?', '오늘 하루도 고생 많았네'];
-  if (h < 21.5) return ['저녁 먹고 좀 한가해졌어?', '하루 마무리하는 중이야?'];
-  return ['이 시간까지 안 자고 뭐 해 ㅋㅋ', '잠이 안 와? 이 시간엔 조용하지'];
+  if (h < 21.5) return ['저녁 먹고 좀 한가해졌어?', '저녁 먹고 하루 마무리하는 중이야?', '저녁 먹고 거실에 앉아 있지?'];
+  if (h < 23.5) return ['이 시간까지 안 자고 뭐 해 ㅋㅋ', '잠이 안 와? 이 시간엔 조용하지'];
+  return ['이 시간까지 안 자고 있었어?', '늦은 밤인데 잠은 오려나 ㅋㅋ'];
 }
 /* 얼마나 비었는지(gapMs)에 어울리는 먼저 건네는 말 — long: 오래 간격, short: 잠깐 비었음 */
 function awayLines(gapMs) {
@@ -1554,13 +1661,26 @@ function awayLines(gapMs) {
   if (gapMs >= 10 * 60 * 1000) return { long: [], short: ['바빴나 보네? 이제 좀 한가해졌어?', '한참 없다가 왔네 ㅋㅋ 뭐 하고 있었어?'] };
   return { long: [], short: [] };
 }
-/* 지금 조건에서 나올 수 있는 재입장 첫마디 후보들 — 테스트와 실제 인사가 같은 규칙을 쓴다. */
+/* 시간대를 짧은 한 마디로 — 캐릭터 인사 앞에 붙일 때 쓴다(v16). */
+function dayTag(h) {
+  if (h < 5) return '이 시간에 안 자고 있었어? ';
+  if (h < 8.5) return '아침부터 부지런하네 ';
+  if (h < 11.5) return '오전인데 바쁘지? ';
+  if (h < 13.5) return '점심시간이네 ';
+  if (h < 17.5) return '오후라 나른하지? ';
+  if (h < 20.5) return '저녁은 먹었어? ';
+  if (h < 21.5) return '저녁 먹고 한가해졌지? ';
+  if (h < 23.5) return '이 시간까지 안 자고 ㅋㅋ ';
+  return '늦은 밤이네 ';
+}
+/* 지금 조건에서 나올 수 있는 재입장 첫마디 후보들 — 테스트와 실제 인사가 같은 규칙을 쓴다.
+   모든 후보에 시간대 또는 경과(얼마나 비었는지) 말이 들어가게 한다(v16). */
 function reentryCandidates(c, gapMs, h, onlyOne) {
   const day = dayPartLines(h);
   const away = awayLines(gapMs);
   const again = (Array.isArray(c.again) ? c.again : [c.again]).filter(Boolean);
   const out = [];
-  // 오래 안 왔거나 잠깐 비었으면 그 말을 먼저(필요하면 시간대 인사와 이어서)
+  // 오래 안 왔거나 잠깐 비었으면 그 말을 먼저(시간대 인사와 이어서)
   away.long.forEach((a) => {
     if (!onlyOne) day.forEach((d) => out.push(`${a} ${d}`));
     out.push(a);
@@ -1571,9 +1691,9 @@ function reentryCandidates(c, gapMs, h, onlyOne) {
     out.push(a);
   });
   day.forEach((d) => out.push(d, d));
-  // 캐릭터별 재회 인사도 함께 섞어 매번 같은 말이 나오지 않게 한다.
+  // 캐릭터별 재회 인사도 섞되, 시간대 말 없이 그것만 나오지 않게 짧은 시간대 말을 앞에 붙인다.
   // (이름을 묻는 재입장에서는 '또 왔네' 같은 재회 인사 없이 시간대·경과 말만 쓴다)
-  if (!onlyOne) again.forEach((a) => out.push(a));
+  if (!onlyOne) again.forEach((a) => out.push(`${dayTag(h)}${a}`));
   return out;
 }
 /* 웃음 'ㅋㅋ'가 한 마디에 여러 번 나오면 읽을 때 지저분하다 — 첫 번째만 남긴다. */
@@ -1584,15 +1704,22 @@ function tidyLine(s) {
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
+/* 몇 분 사이에 나갔다 다시 들어온 경우엔 인사 말풍선을 또 쌓지 않는다(v16). */
+const SHORT_REENTRY_MS = 10 * 60 * 1000;
+const sessionGreets = new Set();   // 이번 화면에서 이미 쓴 인사 — 다른 방에서 같은 말이 또 나오지 않게
 function reentryOpener(c, st, gapMs, onlyOne) {
   const d = new Date();
   const h = d.getHours() + d.getMinutes() / 60;
-  const pool = reentryCandidates(c, gapMs, h, onlyOne);
-  let line = tidyLine(pick(pool));
+  let pool = reentryCandidates(c, gapMs, h, onlyOne).map(tidyLine);
+  // 세션 안에서 다른 방에 이미 건넨 말은 피한다
+  const fresh = pool.filter((x) => !sessionGreets.has(x));
+  if (fresh.length) pool = fresh;
+  let line = pick(pool);
   if (pool.length > 1 && st.lastGreet && line === st.lastGreet) {
-    line = tidyLine(pick(pool.filter((x) => x !== st.lastGreet)));   // 바로 전 인사와 같은 말은 피한다
+    line = pick(pool.filter((x) => x !== st.lastGreet));   // 바로 전 인사와 같은 말은 피한다
   }
   st.lastGreet = line;
+  sessionGreets.add(line);
   return line;
 }
 
@@ -1603,22 +1730,21 @@ async function startNamingBack(c, st, prevSeen, opts = {}) {
   const last = [...st.history].reverse().find((m) => m.role === 'ai' && m.text);
   const asked = last && /이름/.test(last.text) && /(지어|불러|뭐라고)/.test(last.text);
   const gapMs = prevSeen ? Date.now() - Number(prevSeen) : Infinity;
-  const justNow = gapMs < 6000;            // 나갔다가 바로 들어온 경우만 중복을 피한다
+  // 몇 분 사이에 나갔다 다시 들어왔으면 같은 질문을 또 쌓지 않고 그 말만 다시 들려준다(v16).
+  if (asked && gapMs < SHORT_REENTRY_MS) {
+    st.lastSeen = Date.now();
+    save();
+    if (opts.quiet) { queueResumeVoice(last.text, c); return; }
+    await deliver([{ speakerId: c.id, text: last.text }], { greeting: true });
+    return;
+  }
   const ask = st.stage === 'naming'
     ? '아직 이름 안 정했지 ㅋㅋ 아까 말한 것 중에 골라도 되고, 새로 지어 줘도 돼!'
     : (c.nameAsk || '아 맞다, 나 아직 이름이 없잖아 ㅋㅋ 뭐라고 불러 줄래?');
-  let line;
-  if (justNow) {
-    // 정말 방금 이어진 경우: 같은 문장을 또 쌓지 않고 짧게 이어 간다.
-    line = asked
-      ? '아까 그 얘기, 내 이름 아직 안 정해 줬잖아 ㅋㅋ 뭐라고 불러 줄래?'
-      : ask;
-  } else {
-    const head = reentryOpener(c, st, gapMs, true);   // 이름 얘기 앞에는 한 마디만
-    const tail = String(ask).replace(/^(아 참|아 맞다|맞다)\s*,\s*/, '');
-    line = tidyLine(`${head} 참, ${tail}`);
-  }
-  pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now() });
+  const head = reentryOpener(c, st, gapMs, true);   // 이름 얘기 앞에는 한 마디만
+  const tail = String(ask).replace(/^(아 참|아 맞다|맞다)\s*,\s*/, '');
+  const line = tidyLine(`${head} 참, ${tail}`);
+  pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now(), greet: true });
   save();
   if (opts.quiet) { queueResumeVoice(line, c); return; }
   await deliver([{ speakerId: c.id, text: line }], { greeting: true });
@@ -1632,8 +1758,17 @@ function greetBack(c) {
 }
 async function startReunion(c, st, prevSeen, opts = {}) {
   const gapMs = prevSeen ? Date.now() - Number(prevSeen) : Infinity;
+  const prevGreet = [...st.history].reverse().find((m) => m.greet && m.role === 'ai' && m.text);
+  // 몇 분 사이에 나갔다 다시 들어왔으면 인사 말풍선을 또 쌓지 않고 그 인사만 다시 들려준다(v16).
+  if (prevGreet && gapMs < SHORT_REENTRY_MS) {
+    st.lastSeen = Date.now();
+    save();
+    if (opts.quiet) { queueResumeVoice(prevGreet.text, c); return; }
+    await deliver([{ speakerId: c.id, text: prevGreet.text }], { greeting: true });
+    return;
+  }
   const line = reentryOpener(c, st, gapMs);
-  pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now() });
+  pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now(), greet: true });
   save();
   if (opts.quiet) { queueResumeVoice(line, c); return; }
   await deliver([{ speakerId: c.id, text: line }], { greeting: true });
@@ -1697,11 +1832,15 @@ A는 너(${c.title}), B는 함께 온 친구(${g.title})다.`;
 사용자가 방금 네 이름을 "${st.name}"(이)라고 지어 주었다. 이름이 마음에 든다는 반응을 먼저 보이고, 곧바로 "근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ" 취지로 가볍게 되묻는다. 1~2문장이면 충분하다. 다른 화제로 넘어가지 마라.`;
   } else if (st.stage === 'naming' ) {
     const told = (st.suggested || []).map((n) => `"${n}"`).join(', ');
+    // 다른 친구가 이미 쓰는 이름은 후보로 내지 않는다(v16).
+    const used = CHARS.filter((x) => x.id !== c.id && state.chars[x.id] && state.chars[x.id].name)
+      .map((x) => `"${state.chars[x.id].name}"(${x.title})`);
     s += `
 
 [아주 중요한 순간]
 사용자가 이름 짓기를 네게 맡겼다. 네 성격에 어울리는 이름 두 개를 재미있게 던지고, 하나 골라 달라고 한다. 2문장 안으로.
 - 이미 제안한 이름(${told || '없음'})은 다시 쓰지 마라. 사용자가 "별로야"·"다른 거"라고 하면 새 이름 두 개를 내라.
+- 다른 친구에게 이미 지어 준 이름(${used.join(', ') || '없음'})도 후보로 내지 마라.
 - 후보를 여러 번 거절당하면 억지로 더 짓지 말고 "네가 직접 지어 줘"라고 부탁해라.
 - 이름 후보는 따옴표로 감싸 쓴다.`;
   } else if (st.stage === 'done' && st.name && (flags.justNamed || st.justNamed)) {
@@ -1937,7 +2076,7 @@ function classifyNamingInput(text) {
     src.match(/["'“”‘’]([^"'“”‘’]{1,8})["'“”‘’]/) ||
     src.match(/이름(?:은|을|이)?\s*["'“”‘’]?([가-힣A-Za-z0-9]{1,8}?)\s*(?:이라고|라고|이라|라구|으로|로|이야|예요|이에요|입니다|이다)/) ||
     src.match(/([가-힣A-Za-z0-9]{1,8}?)\s*(?:이라고|라고|이라구|이라|라구|라)\s*(?:할게|할게요|할래|할래요|할거야|할거예요|하자|하지|하지요|해|해요|해줘|하마|부를게|부를래|부를게요|불러줘|불러|불러요|정할게|정해)/) ||
-    src.match(/([가-힣A-Za-z0-9]{1,8}?)\s*(?:으로|로)\s*(?:할게|할게요|할래|하자|정하자|정할게|불러|불러줘|해)/);
+    src.match(/([가-힣A-Za-z0-9]{1,8}?)\s*(?:으로|로)\s*(?:할게|할게요|할래|하자|정하자|정할게|불러|불러줘|해|바꿔|바꿔줘|바꿀게)/);
   if (explicit && isPlausibleName(explicit[1])) return { type: 'name', name: explicit[1].trim() };
 
   // 2) 되물음·맡기기: 이름을 정해 달라는 뜻이지 이름 자체가 아니다
@@ -1961,7 +2100,7 @@ function classifyNamingInput(text) {
   return { type: 'chat' };
 }
 /* 이름이 될 수 없는 말(되물음·지시어·흔한 동사/부사) — "뭐라고 할게"를 이름 "뭐"로 오인하지 않는다 */
-const NAME_BLOCK = /^(뭐|뭘|뭔|뭐가|무엇|누구|어디|언제|왜|어떻게|어떤|무슨|얼마|이름|나|너|저|우리|내가|니가|네가|제가|그거|그건|이거|저거|그것|이것|아무|아무거나|그냥|좋아|좋아요|싶어|몰라|모르겠어|그래|그래요|응|어|음|네|예|아니|아니요|맞아|맞아요|그렇게|이렇게|저렇게|다시|조금|많이|정말|진짜|빨리|천천히|먼저|다음|지금|오늘|내일|나중|가|와|봐|줘|해|더|또|잘|안|못|것|거|수|때|말|좀)$/;
+const NAME_BLOCK = /^(뭐|뭘|뭔|뭐가|무엇|누구|어디|언제|왜|어떻게|어떤|무슨|얼마|이름|나|너|저|우리|내가|니가|네가|제가|그거|그건|이거|저거|그것|이것|그걸|이걸|저걸|그걸로|이걸로|저걸로|그거로|이거로|저거로|아무|아무거나|그냥|좋아|좋아요|싶어|몰라|모르겠어|그래|그래요|응|어|음|네|예|아니|아니요|맞아|맞아요|그렇게|이렇게|저렇게|다시|조금|많이|정말|진짜|빨리|천천히|먼저|다음|지금|오늘|내일|나중|가|와|봐|줘|해|더|또|잘|안|못|것|거|수|때|말|좀)$/;
 function isPlausibleName(t) {
   if (!t) return false;
   const s = String(t).trim();
@@ -2002,16 +2141,39 @@ function rememberSuggested(st, names) {
     if (n && !st.suggested.some((x) => normName(x) === normName(n))) st.suggested.push(n);
   });
 }
-/* 거절당했을 때 다음 후보 세트(이미 낸 후보는 다시 쓰지 않는다). 세트를 다 쓰명 null. */
-function nextSuggestion(c, st) {
-  const sets = Array.isArray(c.suggestSets) ? c.suggestSets : [];
-  const idx = (typeof st.suggestIdx === 'number' ? st.suggestIdx : 0) + 1;
-  st.suggestIdx = idx;
-  if (idx < sets.length) {
-    rememberSuggested(st, sets[idx].names);
-    return sets[idx];
+/* 이미 다른 친구가 쓰는 이름은 시스템 후보에서 뻄다(사용자가 직접 고르는 것은 그대로 허용). */
+function unusedNames(names, selfId) {
+  return (names || []).filter((n) => n && !otherWithName(n, selfId));
+}
+function suggestLineFor(names) {
+  if (names.length === 1) {
+    return `그럼 내가 하나 던져 볼게. "${names[0]}". 어때, 마음에 들어? 다른 이름 있으면 말해 봐 ㅋㅋ`;
   }
-  return null;
+  const q = names.map((n) => `"${n}"`).join('이랑 ');
+  return `그럼 내가 두 개 던져 볼게. ${q}. 어때, 하나 골라 봐 ㅋㅋ`;
+}
+/* fromIdx부터 보며, 후보 중 이미 쓰인 이름을 뺀 세트를 찾는다. 전부 쓰였으면 null. */
+function suggestSetFor(c, st, fromIdx) {
+  const sets = Array.isArray(c.suggestSets) ? c.suggestSets : [];
+  const found = [];
+  for (let i = Math.max(0, fromIdx); i < sets.length; i++) {
+    const names = unusedNames(sets[i].names, c.id);
+    if (!names.length) continue;
+    const line = names.length === (sets[i].names || []).length ? sets[i].line : suggestLineFor(names);
+    found.push({ idx: i, names, line });
+  }
+  if (!found.length) return null;
+  // 두 이름을 다 쓸 수 있는 세트를 먼저 보여 주고, 그게 없으면 하나짜리라도 보여 준다.
+  return found.find((x) => x.names.length >= 2) || found[0];
+}
+/* 거절당했을 때 다음 후보 세트(이미 낸 후보·이미 쓰인 이름은 다시 쓰지 않는다). 세트를 다 쓰면 null. */
+function nextSuggestion(c, st) {
+  const cur = typeof st.suggestIdx === 'number' ? st.suggestIdx : 0;
+  const next = suggestSetFor(c, st, cur + 1);
+  if (!next) return null;
+  st.suggestIdx = next.idx;
+  rememberSuggested(st, next.names);
+  return { names: next.names, line: next.line };
 }
 /* 이름을 확정한다. 이미 다른 친구가 쓰는 이름이면 한 번 물어보고 확정하지 않는다(return false). */
 async function commitName(c, st, nm) {
@@ -2097,9 +2259,15 @@ async function send(text) {
 
   // 이름 정정·변경: 한 번 정해진 이름도 대화로 고칠 수 있어야 한다
   if (st.name && (st.stage === 'explain' || st.stage === 'done')) {
+    // "이름은 나래로 바꿔줘" 뿐 아니라 "아니야, 나래로 바꿔줘"처럼 '이름'이라는 말 없이
+    // 바로 바꿔 달라는 정정도 알아듣는다(2026-12-14 v16).
     const rename =
       clean.match(/이름(?:은|을)\s*([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)?\s*(?:바꿔|할게|하자|해줘|정해)/) ||
-      clean.match(/([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)\s*이름\s*(?:바꿔|정해)/);
+      clean.match(/([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)\s*이름\s*(?:바꿔|정해)/) ||
+      clean.match(/^(?:아니|아니야|아니라|아니고|아니면|그게\s*아니|정정|다시)[,.!\s]*([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)\s*(?:바꿔|바꾸|바꿀|고쳐|할게|해줘|정해)/) ||
+      (clean.replace(/\s+/g, '').length <= 14
+        ? clean.match(/([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)\s*(?:바꿔\s*줘|바꿔줘|바꿔|바꾸자|바꿀래|바꿀게)/)
+        : null);
     if (rename && isPlausibleName(rename[1]) && rename[1] !== st.name) {
       // 다른 친구가 이미 쓰는 이름이면 한 번 확인한다(2026-12-13 v13)
       if (!(await commitName(c, st, rename[1]))) return;
@@ -2209,10 +2377,10 @@ async function respond(c, st, userText, hidden, flags = {}) {
           txt = `오, ${st.name}? 괜찮네! 근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ`;
         } else if (st.stage === 'naming') {
           // 거절당하면 다음 후보 세트로 넘어간다(미리보기 고정 응답).
-          const sets = Array.isArray(c.suggestSets) ? c.suggestSets : [];
-          const idx = Math.min(typeof st.suggestIdx === 'number' ? st.suggestIdx : 0, Math.max(0, sets.length - 1));
-          const set = sets[idx];
-          if (set) { rememberSuggested(st, set.names); txt = set.line; }
+          // 이미 다른 친구에게 지어 준 이름은 빼고 보여 준다(v16).
+          const idx = typeof st.suggestIdx === 'number' ? st.suggestIdx : 0;
+          const set = suggestSetFor(c, st, idx);
+          if (set) { st.suggestIdx = set.idx; rememberSuggested(st, set.names); txt = set.line; }
           else txt = c.nameAskDirect || '내가 아는 이름은 여기까지야. 네가 직접 하나 지어 줘!';
         } else if (flags.justNamed) {
           txt = c.named();
@@ -2298,7 +2466,7 @@ async function deliver(turns, opts = {}) {
     const r = await speak(t.text, speaker);
     speakingGreeting = false;
     // 채팅방에 들어와 처음 건넨 인사의 소리가 실패했으면 1회만 알려 준다(v14).
-    if (first && opts.greeting) greetingSoundNotice(r);
+    if (first && opts.greeting) greetingSoundNotice(r, t.text, speaker);
     first = false;
     await sleep(140);
   }
@@ -2428,6 +2596,7 @@ function openModal(title, html, onMount) {
   requestAnimationFrame(() => { el.modalBody.scrollTop = 0; el.modal.scrollTop = 0; });
   modalCloser = onMount;
   if (wasClosed) navPush('modal');
+  positionToast();
 }
 function closeModal(fromPop) {
   if (el.modalRoot.hidden) return;
@@ -2437,6 +2606,7 @@ function closeModal(fromPop) {
   modalCloser = null;
   // 화면에서 닫았으면 쌓아 둔 모달 히스토리도 함께 정리
   if (!fromPop && history.state && history.state.view === 'modal') navBack();
+  positionToast();
 }
 el.modalClose.addEventListener('click', () => closeModal());
 el.modalVeil.addEventListener('click', () => closeModal());
@@ -2543,6 +2713,25 @@ function setTestResult(id, text, state) {
   n.textContent = text;
   if (state) n.dataset.state = state; else n.removeAttribute('data-state');
 }
+/* 기기 음성 오류 코드(synthesis-failed 등)를 40~60대도 알아듣기 쉬운 한국어로 바꿔 준다(2026-12-14 v16). */
+function koreanSoundError(why) {
+  const raw = String(why || '').trim();
+  if (!raw) return '소리가 나지 않았어요. 설정에서 소리 테스트를 다시 해 보세요.';
+  if (/[가-힣]/.test(raw)) return raw;          // 이미 한국어 안내면 그대로
+  const k = raw.toLowerCase();
+  if (/(not-?allowed|notallowed|service-not-allowed|play-blocked)/.test(k)) return '브라우저가 소리를 막았어요. 화면을 한 번 누르거나 설정에서 소리 테스트를 다시 해 보세요.';
+  if (/synthesis-failed/.test(k)) return '이 기기 음성이 이 문장을 읽지 못했어요. 잠시 뒤 다시 해 보세요.';
+  if (/synthesis-unavailable/.test(k)) return '이 기기에서 읽어 줄 음성을 찾지 못했어요. 설정에서 다른 기기 음성을 골라 보세요.';
+  if (/language-not-supported/.test(k)) return '이 기기에서 한국어 음성을 지원하지 않아요.';
+  if (/audio-busy/.test(k)) return '다른 앱이 소리를 쓰고 있어요. 통화나 음악을 끄고 다시 해 보세요.';
+  if (/audio-hardware/.test(k)) return '소리 장치를 열지 못했어요. 이어폰·스피커 연결을 확인해 주세요.';
+  if (/network/.test(k)) return '인터넷 연결이 불안정해 목소리를 받지 못했어요.';
+  if (/invalid-argument/.test(k)) return '목소리 설정에 문제가 있어 읽지 못했어요.';
+  if (/(interrupted|canceled|cancelled)/.test(k)) return '읽는 중에 다른 소리가 끼어들어 멈췄어요.';
+  if (/aborted/.test(k)) return '읽기가 취소됐어요. 다시 해 보세요.';
+  if (/^[a-z0-9\-_. ]+$/i.test(raw)) return '소리가 나지 않았어요. 설정에서 소리 테스트를 다시 해 보세요.';
+  return raw;
+}
 function soundTestMessage(res) {
   const r = res || {};
   if (r.via === 'muted') return '소리가 꺼져 있어요. 아래 소리 스위치를 켜고 다시 해 보세요.';
@@ -2552,7 +2741,7 @@ function soundTestMessage(res) {
     const quota = !!state.apiKey && Date.now() < ttsQuotaUntil;
     return '기기 음성으로 테스트했어요.' + (quota ? ' AI 목소리 무료 한도 중이라 잠시 이렇게 들려요.' : '');
   }
-  const why = String((r && r.why) || '').replace(/\s+/g, ' ').slice(0, 80);
+  const why = koreanSoundError(String((r && r.why) || '').replace(/\s+/g, ' ').slice(0, 120));
   return '오류: ' + (why || '소리가 나지 않았어요');
 }
 async function runVoiceTest(kind, btn) {
@@ -2571,7 +2760,7 @@ async function runVoiceTest(kind, btn) {
   const last = document.getElementById('last-sound-state');
   if (last) {
     const why = (res && res.why) || lastTtsError || lastPlayError;
-    if (why) { last.hidden = false; last.textContent = '마지막 소리 상태: ' + why.slice(0, 120); }
+    if (why) { last.hidden = false; last.textContent = '마지막 소리 상태: ' + koreanSoundError(why).slice(0, 120); }
   }
 }
 
@@ -2603,7 +2792,7 @@ function openSettings() {
     const keyPart = state.apiKey ? ', 저장된 Gemini 키' : '';
     return {
       names, msgs,
-      text: `${namePart}대화 <b>${msgs}개</b>, 목소리·말 속도 같은 설정${keyPart}까지 이 기기에서 지워집니다.`
+      text: `${namePart}대화 <b>${msgs}개</b>, 목소리·말 속도 같은 설정${keyPart}, 마지막으로 대화하던 친구 기억까지 이 기기에서 지워집니다.`
     };
   })();
   openModal('설정', `
@@ -2627,7 +2816,7 @@ function openSettings() {
       </select>
       ${deviceVoiceHint()}
       <p class="hint">${state.apiKey ? '키가 있으면 Gemini 실제 목소리로 읽습니다. 위 선택은 목소리를 못 받을 때 대신 읽는 기기 음성입니다.' : (ko.length ? `키를 넣으면 Gemini 실제 목소리로 읽습니다. 지금은 이 기기의 한국어 음성 ${ko.length}개 중에서 골라 읽습니다.` : '이 브라우저에서 한국어 음성을 찾지 못했어요. 키를 넣으면 Gemini 실제 목소리로 읽습니다.')}</p>
-      <p class="hint" id="last-sound-state"${lastSound ? '' : ' hidden'}>마지막 소리 상태: ${esc((lastSound || '').slice(0, 120))}</p>
+      <p class="hint" id="last-sound-state"${lastSound ? '' : ' hidden'}>마지막 소리 상태: ${esc(koreanSoundError(lastSound).slice(0, 120))}</p>
     </div>
 
     <div class="field">
@@ -2712,6 +2901,14 @@ function openSettings() {
     const confirmChat = body.querySelector('#confirm-clear-chat');
     const confirmAll = body.querySelector('#confirm-clear-all');
     let confirmTrigger = null;
+    /* 프로그램으로 초점을 옮기면 :focus-visible이 안 잡히는 브라우저가 있다.
+       눈에 띄는 테두리를 잠시 직접 붙여, 취소한 뒤 어느 버튼으로 돌아왔는지 보이게 한다(v16). */
+    function markFocus(target) {
+      if (!target) return;
+      target.classList.add('focus-ring');
+      clearTimeout(target.__ringTimer);
+      target.__ringTimer = setTimeout(() => target.classList.remove('focus-ring'), 2000);
+    }
     function showConfirm(box, btn) {
       [confirmChat, confirmAll].forEach((b) => { if (b && b !== box) b.hidden = true; });
       if (!box) return;
@@ -2721,7 +2918,7 @@ function openSettings() {
       if (clearBtns) clearBtns.style.display = 'none';
       try { box.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 무시 */ }
       const focusBtn = box.querySelector('[data-focus]');
-      if (focusBtn) { try { focusBtn.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
+      if (focusBtn) { try { focusBtn.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } markFocus(focusBtn); }
     }
     function hideConfirm() {
       [confirmChat, confirmAll].forEach((b) => { if (b) b.hidden = true; });
@@ -2729,7 +2926,7 @@ function openSettings() {
       if (clearBtns) clearBtns.style.display = '';
       const back = confirmTrigger || body.querySelector('#btn-clear-all');
       confirmTrigger = null;
-      if (back) { try { back.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
+      if (back) { try { back.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } markFocus(back); }
     }
     const clearChatBtn = body.querySelector('#btn-clear-chat');
     if (clearChatBtn) clearChatBtn.addEventListener('click', () => showConfirm(confirmChat, clearChatBtn));
