@@ -191,6 +191,17 @@ CHARS.forEach((c) => {
   if (Array.isArray(c.voiceCandidates) && c.voiceCandidates.length) c.ttsVoice = c.voiceCandidates[0];
 });
 
+/* 카드 첫 로딩용 초소형 흐림 사진(LQIP). 사진이 도착하기 전에도 실제 사진 색이 보여
+   검은 화면이 번쩍이지 않는다(2026-12-13 v14). 28px 폭, 한 장 0.5KB 안팎. */
+const CARD_LQIP = {
+  m1: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAjABwDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAMCBAUBBv/EACEQAAICAgICAwEAAAAAAAAAAAECAAMRIQQxElEUIkGB/8QAFwEBAQEBAAAAAAAAAAAAAAAAAgMBBP/EABcRAQEBAQAAAAAAAAAAAAAAAAEAESH/2gAMAwEAAhEDEQA/APPUV1LeGu2noR1nAXkWM/HBCRIsNVuQn8M2OHao4hbGD+4ktTtYBsOviM9pTIBHuJZXViveJcssT5RJ2DK7H7Hx6zN2KVssCnk3ZkHvdV8VbAM4PtSAuyIl1s1qPOQ3t1SFOWGZEWBdARiUWs+0IHuFnBcPo6hckbQQkIMHEdSxNiZP7CEUS3OXrj61qY1jsG7MISJdDf/Z',
+  m2: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAjABwDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAwUAAgQG/8QAIhAAAgICAQUAAwAAAAAAAAAAAQIAAwQREgUhMUFRIkJx/8QAFgEBAQEAAAAAAAAAAAAAAAAAAwIB/8QAGhEAAwADAQAAAAAAAAAAAAAAAAExAhIiEf/aAAwDAQACEQMRAD8A5ew21MVOwfcPRhXZFZcDsJproryA7vYAR437mvEtRcdkHkQdh9BPXjnnokDX2XetFbWwYW0B7z+sDYqhu25tJ8SKVXHxqOOjVC9rA3zcW04FliHiR28xj0kNjvYCRviZfMJ6pgzOK5L69HUGmQAuiNmBvsL3tv7KGU0SmMq3ZSdEjcLSTzP8kkgodi+1V5ntMjH8jJJFxgOVP//Z',
+  m3: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAjABwDASIAAhEBAxEB/8QAGgAAAwEAAwAAAAAAAAAAAAAAAAMFBAECBv/EACIQAAICAgEEAwEAAAAAAAAAAAECABEDIQQFEiIxExQjQf/EABcBAQEBAQAAAAAAAAAAAAAAAAIBAwD/xAAZEQEAAwEBAAAAAAAAAAAAAAAAAREhAjH/2gAMAwEAAhEDEQA/AG9c8sYo2KkQ9PL4fkUgCWurjuxgKN1MGJmXiFXIsTG9bRGMXE465SQ7dtTlsHka9RaZf0Najw5Ah2zylHn85cyFlqvQkk5WLVfuUsvAXBhXFk2T/RE/TwrZD32jcbJPrZqMQ+O3AnUkKxCITM74crtYQzli4ew5QBAuTnRabUISderz4yqoDaEaAK9QhAb/2Q==',
+  f1: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAjABwDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAAQBAgUD/8QAJRAAAgICAgECBwAAAAAAAAAAAQIAAwQREiETBTEUJDJBUXGB/8QAFwEBAQEBAAAAAAAAAAAAAAAAAQADAv/EABkRAQEBAAMAAAAAAAAAAAAAAAABEQIxQf/aAAwDAQACEQMRAD8AnGygF2ykGJ+WzMyyqNxRZ1ouHjAXRJ95bHVRlFVA7Pcw6bSalAVfi31AzVsQbH6Ez71sXJB8Z1+Y7ZevIA9aEYOVIYVCBtjsGNjGRLeQEXw+KY6qp20b5MU1ruWG2u1dga0A+0Ry1X4h9tr+xhFfyK2uhML1Sz56zRMs0S4pTY4TpjHKrH8qjkYQg78aZdg4APWpR8el2LNWpJ+8IQof/9k=',
+  f2: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAjABwDASIAAhEBAxEB/8QAGQAAAgMBAAAAAAAAAAAAAAAAAAUDBAYB/8QAJBAAAgIBAwQCAwAAAAAAAAAAAQIAAwQRITEFEhMyBkEUUWH/xAAWAQEBAQAAAAAAAAAAAAAAAAAAAwH/xAAXEQEBAQEAAAAAAAAAAAAAAAABABEC/9oADAMBAAIRAxEAPwBVk0PTp5NRIKqLshm8JJAljLyTkKd+4ybo7itG7lIP9kRcrYbLUezHt3OpH1LSm5x3DXeR5JD3OyLyZaqsK1gFd462c5c+PVpdaxca6fuP7MaskAKADEPQrFrtOnBmiFpPA1A4hhJesYn45V6QB9GJ3NwbczTZAa+t1sIBPrM5bjXrYRrxNEiNUxbHW0drEbx2l9oX3PEITerOaPzWF93M6xJbUmEJNqF//9k=',
+  f3: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABQODxIPDRQSEBIXFRQYHjIhHhwcHj0sLiQySUBMS0dARkVQWnNiUFVtVkVGZIhlbXd7gYKBTmCNl4x9lnN+gXz/2wBDARUXFx4aHjshITt8U0ZTfHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHx8fHz/wAARCAAjABwDASIAAhEBAxEB/8QAGgAAAgMBAQAAAAAAAAAAAAAAAAUCAwYBBP/EACQQAAICAgEDBQEBAAAAAAAAAAECAAMEESEFEhMUMTJBUSJx/8QAFwEBAQEBAAAAAAAAAAAAAAAAAQMAAv/EABsRAQEAAgMBAAAAAAAAAAAAAAABIUECETFR/9oADAMBAAIRAxEAPwB31J2XGd0YgiJUzr1qJ7izfka9RLHDs443FGMB4Wb7EjblbjMJYvU7LrChYhh9RiL7NfIxJjVD1psB/wBjdSNTQWdL8iyuyp6e4dxPtKq6KlpZEXn9njVHXIssIGlhVn9lncOV+xB1J8QfG9Mxfc6MhNctoyGZkeaz+fiYusasOQd7j4Llps1FXEsYAA695msJibH2YQjsaWWkg8RdcT5DzCEIa//Z',
+};
+
 const byId = (id) => CHARS.find((c) => c.id === id);
 function myName() {
   const st = currentId ? state.chars[currentId] : null;
@@ -302,6 +313,7 @@ const el = {
   chat: $('#screen-chat'),
   grid: $('#friend-grid'),
   greet: $('#home-greet'),
+  homeSub: $('#home-sub'),
   keyBanner: $('#key-banner'),
   stage: $('#stage'),
   stageImg: $('#stage-img'),
@@ -346,6 +358,7 @@ function esc(s) {
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
 let toastTimer = null;
+let toastClearTimer = null;
 /* opts.action = { label, onClick } 이면 토스트에 버튼이 붙는다(예: '다시 보지 않기'). */
 function toast(msg, opts) {
   const act = opts && opts.action;
@@ -355,14 +368,27 @@ function toast(msg, opts) {
   if (act) {
     const b = el.toast.querySelector('.toast-act');
     if (b) b.addEventListener('click', () => {
-      el.toast.classList.remove('show');
-      clearTimeout(toastTimer);
+      hideToast();
       try { act.onClick && act.onClick(); } catch (e) { /* 무시 */ }
     });
   }
   el.toast.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.toast.classList.remove('show'), act ? 6000 : 2600);
+  clearTimeout(toastClearTimer);
+  toastTimer = setTimeout(hideToast, act ? 6000 : 2200);
+}
+/* 사라질 때 글자까지 지운다 — 투명해진 토스트 문구가 화면·읽기 목록에 몇 분씩 남지 않게(2026-12-13 v14). */
+function hideToast() {
+  clearTimeout(toastTimer);
+  clearTimeout(toastClearTimer);
+  el.toast.classList.remove('show');
+  toastClearTimer = setTimeout(() => {
+    if (!el.toast.classList.contains('show')) {
+      el.toast.innerHTML = '';
+      el.toast.classList.remove('has-act');
+      el.toast.style.pointerEvents = 'none';
+    }
+  }, 280);
 }
 function nowLabel() {
   const d = new Date();
@@ -406,6 +432,7 @@ function displayName(c, st) { return st?.name || '이름 없는 친구'; }
 --------------------------------------------------------- */
 function renderHome() {
   el.greet.textContent = greetingByHour();
+  renderHomeSub();
   el.grid.innerHTML = CHARS.map((c, i) => {
     const st = state.chars[c.id];
     const named = st && st.name;
@@ -413,8 +440,9 @@ function renderHome() {
     return `
       <button class="friend-card" data-open="${c.id}" aria-label="${esc(named || c.title)} — 대화 시작">
         <div class="photo">
+          <span class="lqip" style="background-image:url('${CARD_LQIP[c.id]}')" aria-hidden="true"></span>
           <span class="lounge">${esc(c.lounge)}</span>
-          <img src="assets/portrait_${c.id}.jpg" alt="${esc(named || c.title)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" />
+          <img src="assets/portrait_${c.id}.jpg" alt="${esc(named || c.title)}" loading="${i < 2 ? 'eager' : 'lazy'}" fetchpriority="${i < 2 ? 'high' : 'auto'}" decoding="async" />
           <div class="onphoto">
             <span class="nm">${esc(named || c.title)}${named ? `<em>${esc(c.title)}</em>` : ''}</span>
           </div>
@@ -427,15 +455,31 @@ function renderHome() {
       </button>`;
   }).join('');
   el.keyBanner.hidden = !!state.apiKey;
-  // 첫 로딩 때 카드가 잠시 검게 보이던 문제: 사진이 decoded된 뒤에 부드럽게 나타난다(2026-12-13 v13).
+  // 첫 로딩 때 카드가 잠시 검게 보이던 문제: 흐린 사진(LQIP)을 먼저 깔고,
+  // 진짜 사진은 decoded된 뒤에 부드럽게 덮는다(2026-12-13 v13 → v14).
   el.grid.querySelectorAll('.photo img').forEach((img) => {
-    const ready = () => img.classList.add('ready');
+    const ready = () => {
+      img.classList.add('ready');
+      const ph = img.closest('.photo');
+      if (ph) ph.classList.add('loaded');   // 사진이 오면 어둡게 덮던 그라데이션도 원래 세기로
+    };
     if (img.complete && img.naturalWidth) ready();
     else {
       img.addEventListener('load', ready, { once: true });
       setTimeout(ready, 2500);          // 느린 회선에서도 사진이 영영 숚지 않게
     }
   });
+}
+/* 홈 상단 안내 문구 — 이름을 지어 준 친구가 있으면 그 상태에 맞게 바꾼다(2026-12-13 v14 뮤즈 피드백). */
+function renderHomeSub() {
+  if (!el.homeSub) return;
+  const names = CHARS.map((c) => state.chars[c.id] && state.chars[c.id].name).filter(Boolean);
+  if (!names.length) {
+    el.homeSub.innerHTML = '친구를 고르면 <b>먼저 말을 걸어옵니다.</b><br />이름은 아직 없어요 — 당신이 지어 주세요.';
+    return;
+  }
+  const shown = names.slice(0, 3).join(' · ') + (names.length > 3 ? ` 외 ${names.length - 3}명` : '');
+  el.homeSub.innerHTML = `친구를 고르면 <b>먼저 말을 걸어옵니다.</b><br />이름을 지어 준 친구: <b>${esc(shown)}</b>`;
 }
 el.grid.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-open]');
@@ -990,6 +1034,7 @@ function showVoiceNote(kind) {
 }
 
 let speakSeq = 0;
+let speakingGreeting = false;   // 첫 인사 소리 — 실패 안내는 토스트 대신 채팅 화면에 한 번만 남긴다
 /* 말하기 — 끝나면 어떻게 들렸는지 돌려준다(설정의 소리 테스트 문구에 쓴다).
    { ok, via: 'tts'|'local'|'muted'|'blocked'|'fail'|'empty', why } */
 async function speak(text, c) {
@@ -1029,7 +1074,7 @@ async function speak(text, c) {
       // 두 방법 다 실패: 원인을 조용히 감추지 않지만, 같은 안내를 매 답변마다 띄우지는 않는다.
       const why = lastTtsError || lastPlayError || '알 수 없는 이유';
       console.warn('[소리] 재생 실패:', why);
-      if (!soundWarnShown && !state.settings.soundWarnOff) {
+      if (!soundWarnShown && !state.settings.soundWarnOff && !speakingGreeting) {
         soundWarnShown = true;
         toast('소리가 나오지 않았어요. 설정에서 소리 테스트를 해 볼 수 있어요.', {
           action: {
@@ -1346,13 +1391,41 @@ function hideTyping() { const t = document.getElementById('typing'); if (t) t.re
 /* ---------------------------------------------------------
    12. 첫 만남
 --------------------------------------------------------- */
+
+/* 첫 인사 소리가 나오지 않았을 때 — 사용자가 "소리가 안 나는 앱"으로 오해하지 않게
+   채팅 화면에 한 번만 남긴다(2026-12-13 v14 뮤즈 피드백). 매 턴 반복하지 않는다. */
+let greetSoundNoticeShown = false;
+function showChatNotice(text) {
+  const d = document.createElement('div');
+  d.className = 'msg system';
+  d.dataset.ephemeral = '1';        // 대화 기록으로 저장하지 않는 화면 전용 안내
+  d.innerHTML = `<div class="chip notice" role="status">${esc(text)}</div>`;
+  el.log.appendChild(d);
+  el.log.scrollTop = el.log.scrollHeight;
+}
+function greetingSoundNotice(res) {
+  if (greetSoundNoticeShown) return;
+  if (state.settings.soundWarnOff) return;           // 사용자가 소리 안내를 끔
+  const via = (res && res.via) || 'fail';
+  if (via === 'muted' || via === 'empty') return;
+  // 키가 없는 미리보기에서는 기기 음성이 정상이다 — 실패한 것만 알린다.
+  if (via === 'local' && !state.apiKey) return;
+  if (via === 'blocked') return;                     // '소리 켜기' 안내 창이 따로 뜨다
+  greetSoundNoticeShown = true;
+  soundWarnShown = true;                             // 같은 상황에 토스트는 한 번 더 띄우지 않는다
+  if (via === 'local') {
+    showChatNotice('지금은 AI 목소리 대신 이 기기의 음성으로 인사했어요. 소리는 나오고 있으니 걱정 마세요.');
+  } else {
+    showChatNotice('인사 소리가 나오지 않았어요. 기기 소리를 켜고, 설정(⚙) → 소리 테스트로 확인해 볼 수 있어요.');
+  }
+}
 async function startFirstMeeting(c, st) {
   // 이름이 아직 없으면 (기록이 비워졌더라도) 재회 인사가 아닌 반말 첫인사로 이름을 묻는다.
   const open = (!st.name || !st.met) ? c.opener : greetBack(c);
   const msg = { role: 'ai', text: open, ts: Date.now() };
   st.met = true;
   pushMsg(msg);
-  await deliver([{ speakerId: c.id, text: open }]);
+  await deliver([{ speakerId: c.id, text: open }], { greeting: true });
 }
 
 /* 이름이 없는 친구를 다시 열었을 때: 재회 인사 대신 반말로 이름 짓기를 이어서 묻는다. */
@@ -1363,7 +1436,7 @@ async function startNamingBack(c, st) {
   const last = [...st.history].reverse().find((m) => m.role === 'ai' && m.text);
   const asked = last && /이름/.test(last.text) && /(지어|불러|뭐라고)/.test(last.text);
   if (asked) {
-    await deliver([{ speakerId: c.id, text: last.text }]);
+    await deliver([{ speakerId: c.id, text: last.text }], { greeting: true });
     save();
     return;
   }
@@ -1372,7 +1445,7 @@ async function startNamingBack(c, st) {
     : (c.nameAsk || '아 맞다, 나 아직 이름이 없잖아 ㅋㅋ 뭐라고 불러 줄래?');
   pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now() });
   save();
-  await deliver([{ speakerId: c.id, text: line }]);
+  await deliver([{ speakerId: c.id, text: line }], { greeting: true });
 }
 
 /* 재방문 인사: 이미 이야기한 친구를 다시 골랐을 때 짧게 먼저 말을 건다.
@@ -1384,7 +1457,7 @@ function greetBack(c) {
 async function startReunion(c, st) {
   const line = greetBack(c);
   pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now() });
-  await deliver([{ speakerId: c.id, text: line }]);
+  await deliver([{ speakerId: c.id, text: line }], { greeting: true });
 }
 
 /* ---------------------------------------------------------
@@ -1768,7 +1841,9 @@ async function commitName(c, st, nm) {
   const dup = otherWithName(name, c.id);
   if (dup) {
     st.dupPending = name;
-    await replyWithLocal(c, `"${name}"? 그 이름은 이미 ${dup.nick || dup.title}한테 지어 줬잖아! 다른 이름으로 할래, 아니면 이걸로 구분할래?`);
+    // 상대를 "형님"처럼 고정 호칭으로 부르지 않고, 그 친구에게 지어 준 이름으로 부른다(2026-12-13 v14).
+    const dupLabel = (state.chars[dup.id] && state.chars[dup.id].name) || dup.nick || dup.title;
+    await replyWithLocal(c, `"${name}"? 그 이름은 이미 ${dupLabel}한테 지어 줬잖아! 다른 이름으로 할래, 아니면 이걸로 구분할래?`);
     return false;
   }
   st.name = name;
@@ -2034,11 +2109,17 @@ function demoGroup(c, g, st, userText, isIntro) {
 }
 
 /* 순서대로 말하기 */
-async function deliver(turns) {
+async function deliver(turns, opts = {}) {
+  let first = true;
   for (const t of turns) {
     const speaker = byId(t.speakerId) || byId(currentId);
     el.chatStatus.textContent = `${state.settings.muted ? '' : speakLabel(speaker)}`;
-    await speak(t.text, speaker);
+    speakingGreeting = !!(first && opts.greeting);
+    const r = await speak(t.text, speaker);
+    speakingGreeting = false;
+    // 채팅방에 들어와 처음 건넨 인사의 소리가 실패했으면 1회만 알려 준다(v14).
+    if (first && opts.greeting) greetingSoundNotice(r);
+    first = false;
     await sleep(140);
   }
   setWave('idle');
@@ -2158,10 +2239,13 @@ function openModal(title, html, onMount) {
   const wasClosed = el.modalRoot.hidden;
   el.modalTitle.textContent = title;
   el.modalBody.innerHTML = html;
+  // 설정처럼 긴 창은 항상 첫 줄부터 보이게 한다 — 이전에 내렸던 스크롤 위치가 남지 않게(2026-12-13 v14).
+  el.modalBody.scrollTop = 0;
   el.modalRoot.hidden = false;
   document.body.style.overflow = 'hidden';
   el.modalBody.querySelectorAll('[data-close-modal]').forEach((b) => b.addEventListener('click', () => closeModal()));
   if (onMount) onMount(el.modalBody);
+  requestAnimationFrame(() => { el.modalBody.scrollTop = 0; el.modal.scrollTop = 0; });
   modalCloser = onMount;
   if (wasClosed) navPush('modal');
 }
@@ -2318,6 +2402,30 @@ function openSettings() {
   const chatName = chat ? (state.chars[chat.id] && state.chars[chat.id].name) || chat.title : '';
   const voiceChar = chat || CHARS[0];
   const lastSound = lastTtsError || lastPlayError;
+  // 지우기 전에 무엇이 지워지는지 숫자로 보여 준다(2026-12-13 v14).
+  const chatClear = {
+    title: chatName || '이 친구',
+    hasName: !!(chat && state.chars[chat.id] && state.chars[chat.id].name),
+    msgs: chat ? ((state.chars[chat.id] && state.chars[chat.id].history) || []).length : 0
+  };
+  const allClear = (() => {
+    const names = [];
+    let msgs = 0;
+    CHARS.forEach((c) => {
+      const st = state.chars[c.id];
+      if (!st) return;
+      if (st.name) names.push(st.name);
+      msgs += (st.history || []).length;
+    });
+    const namePart = names.length
+      ? `지어 준 이름 <b>${names.length}개</b>(${esc(names.join(' · '))})와 `
+      : '지어 준 이름과 ';
+    const keyPart = state.apiKey ? ', 저장된 Gemini 키' : '';
+    return {
+      names, msgs,
+      text: `${namePart}대화 <b>${msgs}개</b>, 목소리·말 속도 같은 설정${keyPart}까지 이 기기에서 지워집니다.`
+    };
+  })();
   openModal('설정', `
     <div class="field">
       <span class="lab">말투</span>
@@ -2367,11 +2475,30 @@ function openSettings() {
     <div class="field">
       <span class="lab">대화 기록</span>
       <p class="hint" style="margin-top:0">기록은 이 브라우저에만 저장됩니다.</p>
-      <div class="row-btns">
-        ${chat ? `<button class="btn danger" id="btn-clear-chat">${esc(chatName)}${josaWa(chatName)}의 대화 지우기</button>` : ''}
-        <button class="btn danger" id="btn-clear-all">전체 초기화</button>
+      <div class="row-btns" id="clear-btns">
+        ${chat ? `<button class="btn danger" id="btn-clear-chat" aria-expanded="false" aria-controls="confirm-clear-chat">${esc(chatName)}${josaWa(chatName)}의 대화 지우기</button>` : ''}
+        <button class="btn danger" id="btn-clear-all" aria-expanded="false" aria-controls="confirm-clear-all">전체 초기화</button>
       </div>
       ${chat ? '' : '<p class="hint">친구 한 명과의 대화만 지우려면 그 친구와의 대화방에서 설정(⚙)을 열어 주세요.</p>'}
+      ${chat ? `
+      <div class="confirm-box" id="confirm-clear-chat" role="alertdialog" aria-labelledby="confirm-clear-chat-title" hidden>
+        <b id="confirm-clear-chat-title">${esc(chatClear.title)}${josaWa(chatClear.title)}의 대화를 지울까요?</b>
+        <p>${chatClear.hasName ? `<b>${esc(chatClear.title)}</b>에게 지어 준 이름과 ` : ''}지금까지의 대화 <b>${chatClear.msgs}개</b>가 지워집니다. 다음에 열면 처음처럼 이름을 묻습니다.</p>
+        <p class="warn-line">되돌릴 수 없어요.</p>
+        <div class="row-btns">
+          <button class="btn ghost" type="button" data-cancel="chat" data-focus>취소</button>
+          <button class="btn solid-danger" type="button" data-confirm="chat">네, 지울게요</button>
+        </div>
+      </div>` : ''}
+      <div class="confirm-box" id="confirm-clear-all" role="alertdialog" aria-labelledby="confirm-clear-all-title" hidden>
+        <b id="confirm-clear-all-title">정말 모두 지울까요?</b>
+        <p>${allClear.text}</p>
+        <p class="warn-line">되돌릴 수 없어요. 처음 상태로 돌아갑니다.</p>
+        <div class="row-btns">
+          <button class="btn ghost" type="button" data-cancel="all" data-focus>취소</button>
+          <button class="btn solid-danger" type="button" data-confirm="all">네, 모두 지울게요</button>
+        </div>
+      </div>
     </div>
 
     <p class="fine">내 AI친구 주선자 · 테스트 빌드. 음성 인식은 크롬(안드로이드/PC)에서 가장 잘 됩니다.</p>
@@ -2398,8 +2525,35 @@ function openSettings() {
       toast('소리 실패 안내를 다시 띄웁니다.');
     });
     body.querySelector('#btn-key-open').addEventListener('click', () => { closeModal(); setTimeout(() => openKeyModal(false), 120); });
+
+    /* 지우기 2단계 확인 — 위험한 버튼을 누르면 바로 지우지 않고,
+       무엇이 지워지는지 보여 주는 확인 칸을 연다(2026-12-13 v14 뮤즈 피드백). */
+    const clearBtns = body.querySelector('#clear-btns');
+    const confirmChat = body.querySelector('#confirm-clear-chat');
+    const confirmAll = body.querySelector('#confirm-clear-all');
+    function showConfirm(box, btn) {
+      [confirmChat, confirmAll].forEach((b) => { if (b && b !== box) b.hidden = true; });
+      if (!box) return;
+      box.hidden = false;
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+      if (clearBtns) clearBtns.style.display = 'none';
+      try { box.scrollIntoView({ block: 'nearest' }); } catch (e) { /* 무시 */ }
+      const focusBtn = box.querySelector('[data-focus]');
+      if (focusBtn) { try { focusBtn.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
+    }
+    function hideConfirm() {
+      [confirmChat, confirmAll].forEach((b) => { if (b) b.hidden = true; });
+      body.querySelectorAll('#clear-btns [aria-expanded]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      if (clearBtns) clearBtns.style.display = '';
+      const back = body.querySelector('#btn-clear-all');
+      if (back) { try { back.focus({ preventScroll: true }); } catch (e) { /* 무시 */ } }
+    }
     const clearChatBtn = body.querySelector('#btn-clear-chat');
-    if (clearChatBtn) clearChatBtn.addEventListener('click', () => {
+    if (clearChatBtn) clearChatBtn.addEventListener('click', () => showConfirm(confirmChat, clearChatBtn));
+    const clearAllBtn = body.querySelector('#btn-clear-all');
+    if (clearAllBtn) clearAllBtn.addEventListener('click', () => showConfirm(confirmAll, clearAllBtn));
+    body.querySelectorAll('[data-cancel]').forEach((b) => b.addEventListener('click', hideConfirm));
+    if (confirmChat) confirmChat.querySelector('[data-confirm="chat"]').addEventListener('click', () => {
       if (!currentId) { toast('먼저 친구를 골라 주세요.'); return; }
       const st = charState(currentId);
       st.history = []; st.name = ''; st.stage = 'ask'; st.group = null; st.groupName = null; st.justNamed = false;
@@ -2412,7 +2566,7 @@ function openSettings() {
       openChat(currentId);
       toast('이 친구와의 대화를 지웠어요.');
     });
-    body.querySelector('#btn-clear-all').addEventListener('click', () => {
+    if (confirmAll) confirmAll.querySelector('[data-confirm="all"]').addEventListener('click', () => {
       localStorage.removeItem(STORE_KEY);
       state = defaultState();
       closeModal();

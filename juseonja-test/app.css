@@ -132,7 +132,7 @@ body {
 .home-title {
   margin: 0 0 10px; font-size: 34px; line-height: 1.28; letter-spacing: -1.2px; font-weight: 800;
 }
-.home-sub { margin: 0; font-size: 16.5px; line-height: 1.62; color: var(--dim); }
+.home-sub { margin: 0; font-size: 16.5px; line-height: 1.62; color: var(--dim); word-break: keep-all; overflow-wrap: break-word; }
 .home-sub b { color: var(--text); }
 
 .friend-grid {
@@ -152,23 +152,34 @@ body {
 .friend-card:active { transform: scale(.975); }
 .friend-card .photo {
   position: relative; aspect-ratio: 4 / 4.5; overflow: hidden;
-  /* 첫 로딩에 검게 번쩍이지 않도록 따뜻한 자리색을 깔고, 사진은 decoded 뒤에 부드럽게 나타난다(2026-12-13 v13). */
-  background: linear-gradient(160deg, #3b2d20 0%, #2a2218 55%, #241c15 100%);
+  /* 첫 로딩에 검게 번쩍이지 않도록 실제 사진을 아주 작게 줄인 흐림 사진(LQIP)을 먼저 깔고,
+     그 위에 진짜 사진이 decoded 뒤에 부드럽게 나타난다(2026-12-13 v13 → v14). */
+  background: linear-gradient(160deg, #6a5540 0%, #5c4a37 55%, #4e3f30 100%);
+}
+.friend-card .photo .lqip {
+  position: absolute; inset: -6px; display: block;
+  background-size: cover; background-position: 50% 22%; background-repeat: no-repeat;
+  /* 사진이 오기 전에는 실사진을 밝게 띄워 깜빡임을 줄인다 */
+  filter: blur(7px) saturate(1.06) brightness(1.16); transform: scale(1.05);
 }
 .friend-card .photo img {
+  position: relative; z-index: 1;
   width: 100%; height: 100%; object-fit: cover; display: block;
   object-position: 50% 22%;
   opacity: 0;
-  transition: opacity .45s ease, transform .5s ease;
+  transition: opacity .4s ease, transform .5s ease;
 }
 .friend-card .photo img.ready { opacity: 1; }
 .friend-card:hover .photo img { transform: scale(1.04); }
 .friend-card .photo::after {
-  content: ""; position: absolute; inset: 0;
+  content: ""; position: absolute; inset: 0; z-index: 2;
   background: linear-gradient(180deg, rgba(0,0,0,0) 42%, rgba(0,0,0,.72) 100%);
+  transition: opacity .35s ease;
 }
+/* 사진이 오기 전에는 아래를 덜 어둡게 해 톤이 갑자기 바뀌지 않게 한다 */
+.friend-card .photo:not(.loaded)::after { opacity: .55; }
 .friend-card .lounge {
-  position: absolute; left: 10px; top: 10px; z-index: 2;
+  position: absolute; left: 10px; top: 10px; z-index: 3;
   font-size: 11.5px; font-weight: 800; letter-spacing: .02em;
   color: #fff; background: rgba(0,0,0,.46);
   backdrop-filter: blur(6px);
@@ -176,16 +187,16 @@ body {
   padding: 3px 9px; border-radius: 999px;
 }
 .friend-card .onphoto {
-  position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 2; color: #fff;
+  position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 3; color: #fff;
 }
-.friend-card .onphoto .nm { font-size: 18.5px; font-weight: 800; letter-spacing: -.4px; display: block; line-height: 1.3; }
+.friend-card .onphoto .nm { font-size: 18.5px; font-weight: 800; letter-spacing: -.4px; display: block; line-height: 1.3; word-break: keep-all; }
 .friend-card .onphoto .nm em { font-style: normal; font-size: 12.5px; font-weight: 700; color: #ffe6b8; display: block; margin-top: 2px; letter-spacing: 0; }
 .friend-card .meta { padding: 11px 13px 14px; }
-.friend-card .tone { font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 3px; }
-.friend-card .desc { font-size: 13.5px; line-height: 1.5; color: var(--dim); margin: 0; }
+.friend-card .tone { font-size: 13px; font-weight: 800; color: var(--accent); margin-bottom: 3px; word-break: keep-all; }
+.friend-card .desc { font-size: 13.5px; line-height: 1.5; color: var(--dim); margin: 0; word-break: keep-all; overflow-wrap: break-word; }
 .friend-card .resume {
   margin-top: 8px; display: inline-flex; align-items: center; gap: 5px;
-  font-size: 12px; font-weight: 800; color: var(--accent);
+  font-size: 12px; font-weight: 800; color: var(--accent); word-break: keep-all;
 }
 
 .home-foot { margin-top: auto; padding-top: 14px; }
@@ -535,6 +546,24 @@ body.has-voice-note .chat-log { min-height: 96px; }
 }
 .note-box b { color: var(--text); }
 .note-box.warn { background: rgba(201,88,74,.1); border-color: rgba(201,88,74,.3); }
+
+/* 지우기 전 확인 단계 — 한 번 누르면 바로 지워지지 않고 무엇이 지워지는지 먼저 보여 준다(2026-12-13 v14) */
+.confirm-box {
+  margin-top: 10px; border-radius: 16px; padding: 12px 14px;
+  background: rgba(201,88,74,.10); border: 1px solid rgba(201,88,74,.38);
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.confirm-box b { display: block; font-size: 14.5px; color: var(--text); margin-bottom: 5px; }
+.confirm-box p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--dim); }
+.confirm-box p b { display: inline; font-size: inherit; margin: 0; color: var(--text); }
+.confirm-box .warn-line { margin-top: 6px; color: #c9584a; font-weight: 800; }
+.confirm-box .row-btns { margin-top: 10px; }
+.confirm-box .btn { font-size: 14.5px; padding: 11px 16px; }
+.confirm-box .btn.solid-danger { background: #c9584a; color: #fff8ec; border-color: #c9584a; }
+.confirm-box[hidden] { display: none; }
+
+/* 첫 인사 소리가 나오지 않았을 때 채팅 화면에 한 번만 남기는 안내(2026-12-13 v14) */
+.msg.system .chip.notice { background: rgba(201,88,74,.13); color: color-mix(in srgb, var(--text) 88%, transparent); }
 
 .invite-list { display: grid; gap: 10px; }
 .invite-item {
