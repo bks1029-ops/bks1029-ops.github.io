@@ -151,13 +151,17 @@ body {
 }
 .friend-card:active { transform: scale(.975); }
 .friend-card .photo {
-  position: relative; aspect-ratio: 4 / 4.5; overflow: hidden; background: #2a2118;
+  position: relative; aspect-ratio: 4 / 4.5; overflow: hidden;
+  /* 첫 로딩에 검게 번쩍이지 않도록 따뜻한 자리색을 깔고, 사진은 decoded 뒤에 부드럽게 나타난다(2026-12-13 v13). */
+  background: linear-gradient(160deg, #3b2d20 0%, #2a2218 55%, #241c15 100%);
 }
 .friend-card .photo img {
   width: 100%; height: 100%; object-fit: cover; display: block;
   object-position: 50% 22%;
-  transition: transform .5s ease;
+  opacity: 0;
+  transition: opacity .45s ease, transform .5s ease;
 }
+.friend-card .photo img.ready { opacity: 1; }
 .friend-card:hover .photo img { transform: scale(1.04); }
 .friend-card .photo::after {
   content: ""; position: absolute; inset: 0;
@@ -225,7 +229,7 @@ body {
 .stage { padding: 4px 14px 6px; transition: all .35s ease; }
 .portrait-wrap {
   position: relative; border-radius: 26px; overflow: hidden;
-  box-shadow: var(--shadow-2); background: #1c1410;
+  box-shadow: var(--shadow-2); background: #2a2218;
   transition: border-radius .3s ease;
   /* 높이를 화면 높이(vh)에 매달면 데스크톱의 넓은 휴대폰형 배너에서 사진이 훨씬 크게 확대되어
      얼굴 아랫부분이 잘린다. 폭에 비례한 비율로 두어 모바일·데스크톱이 같은 구도로 보이게 한다. */
@@ -484,7 +488,14 @@ body.has-voice-note .chat-log { min-height: 96px; }
 
 .field { margin-bottom: 18px; }
 .field > label, .field > .lab { display: block; font-size: 14px; font-weight: 800; margin-bottom: 7px; letter-spacing: -.2px; }
-.field .hint { font-size: 12.5px; line-height: 1.55; color: var(--dim); margin: 7px 0 0; }
+.field .hint { font-size: 12.5px; line-height: 1.55; color: var(--dim); margin: 7px 0 0; word-break: keep-all; overflow-wrap: anywhere; }
+/* 소리 테스트 결과 문구 — 버튼 아래에 남는다(2026-12-13 v13) */
+.field .hint.test-result { min-height: 18px; margin-top: 8px; font-weight: 800; color: var(--text); }
+.field .hint.test-result:empty { min-height: 0; margin-top: 0; }
+.field .hint.test-result[data-state="busy"] { color: var(--accent); }
+.field .hint.test-result[data-state="tts"] { color: #2f8f5b; }
+.field .hint.test-result[data-state="local"] { color: var(--text); }
+.field .hint.test-result[data-state="fail"], .field .hint.test-result[data-state="muted"], .field .hint.test-result[data-state="blocked"] { color: #c9584a; }
 .field input[type="text"], .field input[type="password"], .field select {
   width: 100%; font-family: inherit; font-size: 16px; color: var(--text);
   background: color-mix(in srgb, var(--text) 7%, transparent);
@@ -519,6 +530,8 @@ body.has-voice-note .chat-log { min-height: 96px; }
   border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: 16px; padding: 12px 14px; font-size: 13px; line-height: 1.6; color: var(--dim);
   margin-bottom: 18px;
+  /* 한글이 단어 중간에서 끊겨 띄어쓰기가 빠진 것처럼 보이지 않게 한다 */
+  word-break: keep-all; overflow-wrap: anywhere;
 }
 .note-box b { color: var(--text); }
 .note-box.warn { background: rgba(201,88,74,.1); border-color: rgba(201,88,74,.3); }
@@ -535,7 +548,7 @@ body.has-voice-note .chat-log { min-height: 96px; }
 .invite-item span { display: block; font-size: 12.5px; color: var(--dim); line-height: 1.4; margin-top: 2px; }
 .invite-item:active { transform: scale(.985); }
 
-.modal .fine { font-size: 12px; color: var(--dim); line-height: 1.6; margin: 14px 0 0; }
+.modal .fine { font-size: 12px; color: var(--dim); line-height: 1.6; margin: 14px 0 0; word-break: keep-all; overflow-wrap: anywhere; }
 
 /* 토스트 */
 .toast {

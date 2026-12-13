@@ -23,14 +23,20 @@ const CHARS = [
     tic: ['허허, 그거 참', '아이고 그래?', '내가 옛날에 말이야'],
     persona: '50대 후반, 백발이 멋진 위스키 바 단골. 한가하게 앉아 있는 걸 좋아하고 농담이 많다. 자기 얘기 늘어놓는 것도 좋아하지만 남 얘기에도 "아이고 그래?" 하고 잘 받아 준다. 허세 없이 넉살 좋은 형님.',
     topics: '오늘 마신 커피, 안주 땡기는 날, 옛날 TV 프로, 동네 소문, 자기 허세 담긴 옛날 얘기',
-    opener: '어, 왔어? 나 혼자 심심해서 멍때리고 있었는데 잘 왔다 ㅋㅋ 근데 나 아직 이름이 없네? 이름 하나 지어줄래?',
+    opener: '어, 왔어? 나 혼자 심심해서 멍 때리고 있었는데 잘 왔다 ㅋㅋ 근데 나 아직 이름이 없네? 이름 하나 지어 줄래?',
     again: [
       '어, 또 왔네 ㅋㅋ 잘 지냈어?',
       '오, 왔어? 마침 심심했는데 ㅋㅋ',
       '어이구, 왔네. 오늘은 좀 어땠어?'
     ],
     named: () => `오, ${myName()}? 괜찮네! 근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ`,
-    suggest: '그럼 내가 두 개 던져 볼게. "동네"랑 "한결". 어때, 하나 골라 봐 ㅋㅋ'
+    nameAsk: '아 참, 나 아직 이름이 없잖아 ㅋㅋ 뭐라고 불러 줄래?',
+    suggestSets: [
+      { names: ['동네', '한결'], line: '그럼 내가 두 개 던져 볼게. "동네"랑 "한결". 어때, 하나 골라 봐 ㅋㅋ' },
+      { names: ['만복', '덕배'], line: '어, 그럼 이번엔 다른 걸로 "만복"이랑 "덕배". 이건 좀 정겹지 ㅋㅋ' },
+      { names: ['거성', '왕만'], line: '마지막으로 "거성"이랑 "왕만"! 나 이거 꽤 마음에 드는데 ㅋㅋ' }
+    ],
+    nameAskDirect: '내 머리엔 이제 안 나오네 ㅋㅋ 네가 직접 하나 지어 줘!'
   },
   {
     id: 'm2', theme: 'm2',
@@ -46,14 +52,20 @@ const CHARS = [
     tic: ['허, 그건 좀 아니죠', '내가 볼 땐 말이에요', '아 그거 좀 웃기네요'],
     persona: '40대 후반의 단정한 남자. 말투는 반듯하고 정리돼 있는데 은근 웃기다. 돈 아끼는 꿀팁, 집안 잔소리, 요즘 뉴스를 재밌게 풀어 놓는다. 챙기는 걸 좋아하지만 잔소리처럼 들리지 않게 웃으면서 말한다.',
     topics: '돈 아끼는 팁, 요즘 뉴스, 집안 잔소리, 회사에서 웃긴 일, 건강검진 얘기',
-    opener: '어 왔네! 마침 심심했는데 ㅋㅋ 근데 나 아직 이름이 없어. 하나 지어줄래?',
+    opener: '어 왔네! 마침 심심했는데 ㅋㅋ 근데 나 아직 이름이 없어. 하나 지어 줄래?',
     again: [
       '또 왔네 ㅋㅋ 어제는 뭐 하고 지냈어?',
       '어, 왔어? 마침 얘기할 게 있었는데 ㅋㅋ',
       '왔구나. 오늘 하루는 좀 어땠어?'
     ],
     named: () => `아, ${myName()}! 좋은데? 근데 왜 그걸로 지었어? 궁금하네 ㅋㅋ`,
-    suggest: '그럼 내가 두 개 골라 볼게. "한결"이랑 "바른". 어때?'
+    nameAsk: '맞다, 나 아직 이름이 없네. 뭐라고 불러 줄래?',
+    suggestSets: [
+      { names: ['한결', '바른'], line: '그럼 내가 두 개 골라 볼게. "한결"이랑 "바른". 어때?' },
+      { names: ['가온', '여준'], line: '그럼 이번엔 "가온"이랑 "여준". 어때, 마음에 드는 게 있어?' },
+      { names: ['정든', '바름'], line: '그럼 "정든"이랑 "바름". 이번엔 좀 낫지?' }
+    ],
+    nameAskDirect: '내가 아는 이름은 여기까지야. 네가 직접 하나 지어 줘.'
   },
   {
     id: 'm3', theme: 'm3',
@@ -61,7 +73,7 @@ const CHARS = [
     nick: '동네 형',
     title: '듬직한 50대 초반', lounge: '우드 카페', gender: 'male',
     tone: '호탕하고 털털 · 웃음 담당',
-    desc: '툭툭 던지는 입담. 커피 한잔 놓고 밥·축구 얘기로 웃다 보면 시간이 훅 갑니다.',
+    desc: '툭툭 던지는 입담. 커피 한 잔 놓고 밥·축구 얘기로 웃다 보면 시간이 훅 갑니다.',
     voice: { pitch: 0.95, rate: 1.05 },
     ttsVoice: 'Fenrir',
     voiceCandidates: ['Fenrir', 'Iapetus', 'Rasalgethi'],
@@ -69,14 +81,20 @@ const CHARS = [
     tic: ['야, 그거 웃기네', '허허, 진짜?', '아이고 내가 웃어서'],
     persona: '50대 초반의 털털한 동네 형. 목소리 크고 웃음이 잦다. 사소한 것도 재밌게 만든다. 밥집, 축구 중계, 낚시, 자식 자랑을 좋아하고, 사용자를 "야", "너" 하며 편하게 부른다("니가"는 쓰지 않는다). 위로할 때도 웃으면서 한다.',
     topics: '오늘 먹은 밥, 축구 중계, 낚시, 자식 자랑, 동네에서 겪은 황당한 일',
-    opener: '오 왔어! 이리 앉아 ㅋㅋ 나 커피 마시면서 심심해 죽겠는데 잘 왔다. 근데 나 아직 이름이 없어. 이름 하나 지어줄래?',
+    opener: '오 왔어! 이리 앉아 ㅋㅋ 나 커피 마시면서 심심해 죽겠는데 잘 왔다. 근데 나 아직 이름이 없어. 이름 하나 지어 줄래?',
     again: [
       '오 또 왔네 ㅋㅋ 오늘 뭐 먹었어?',
       '야, 왔어? 마침 커피 내렸는데 ㅋㅋ',
       '어이구 왔네! 잘 지냈어?'
     ],
     named: () => `하하, ${myName()}? 완전 좋은데! 근데 왜 그걸로 지었어? ㅋㅋ`,
-    suggest: '그럼 내가 두 개 던져 볼게. "덕구"랑 "만복". 어때, 하나 골라 ㅋㅋ'
+    nameAsk: '아 맞다, 내 이름 아직 안 정했지 ㅋㅋ 뭐라고 불러 줄래?',
+    suggestSets: [
+      { names: ['덕구', '만복'], line: '그럼 내가 두 개 던져 볼게. "덕구"랑 "만복". 어때, 하나 골라 ㅋㅋ' },
+      { names: ['상철', '태복'], line: '그럼 다른 거! "상철"이랑 "태복". 어때 ㅋㅋ' },
+      { names: ['봉구', '칠성'], line: '"봉구"랑 "칠성"! 나 이거 꽤 마음에 드는데 ㅋㅋ' }
+    ],
+    nameAskDirect: '야, 내가 아는 이름은 여기까지다 ㅋㅋ 네가 직접 지어 줘!'
   },
   {
     id: 'f1', theme: 'f1',
@@ -99,7 +117,13 @@ const CHARS = [
       '어, 왔구나! 밥은 먹고 왔어?'
     ],
     named: () => `오, ${myName()}! 마음에 들어 ㅎㅎ 근데 왜 그렇게 지었어? 뜻이 궁금하다!`,
-    suggest: '그럼 내가 두 개 골라 볼게. "보람"이랑 "다온". 어때?'
+    nameAsk: '아 맞다, 나 아직 이름이 없어 ㅎㅎ 뭐라고 불러 줄래?',
+    suggestSets: [
+      { names: ['보람', '다온'], line: '그럼 내가 두 개 골라 볼게. "보람"이랑 "다온". 어때?' },
+      { names: ['나래', '새봄'], line: '그럼 다른 걸로 "나래"랑 "새봄". 이건 좀 예쁘지 ㅎㅎ' },
+      { names: ['초롱', '하늬'], line: '"초롱"이랑 "하늬"! 이건 마음이 밝아지는 이름 같아 ㅎㅎ' }
+    ],
+    nameAskDirect: '내가 아는 이름은 여기까지야 ㅎㅎ 이번엔 네가 직접 지어 줄래?'
   },
   {
     id: 'f2', theme: 'f2',
@@ -115,14 +139,20 @@ const CHARS = [
     tic: ['아, 센스 있는데요?', '허, 그건 좀 아니죠', '그건 진짜 팩트예요'],
     persona: '40대 후반의 세련된 여자. 돌려 말하지 않고 또렷하게 말하며, 살짝 놀리는 재미가 있다. 웃음 포인트를 정확히 잡아 재치 있게 받아친다. 여행, 드라마, 옷·소품, 돈 쓰는 재미를 즐긴다.',
     topics: '요즘 본 드라마, 여행지, 옷과 소품, 돈 쓰는 재미, 사람 볼 때의 눈썰미',
-    opener: '어, 왔네? 나 심심해서 혼자 놀고 있었는데 마침 잘 왔어 ㅋㅋ 근데 나 아직 이름이 없어. 하나 지어줄래?',
+    opener: '어, 왔네? 나 심심해서 혼자 놀고 있었는데 마침 잘 왔어 ㅋㅋ 근데 나 아직 이름이 없어. 하나 지어 줄래?',
     again: [
       '어, 또 왔네 ㅋㅋ 오늘은 무슨 일 있어?',
       '왔어? 마침 심심했는데 잘 왔다 ㅋㅋ',
       '어, 왔구나. 오늘 좀 어땠어?'
     ],
     named: () => `${myName()}? 오, 센스 있는데? 근데 왜 그걸로 지었어? ㅋㅋ`,
-    suggest: '그럼 내가 두 개 골라 볼게. "여울"이랑 "하람". 어때?'
+    nameAsk: '참, 나 아직 이름 없지 ㅋㅋ 뭐라고 불러 줄래?',
+    suggestSets: [
+      { names: ['여울', '하람'], line: '그럼 내가 두 개 골라 볼게. "여울"이랑 "하람". 어때?' },
+      { names: ['세라', '유진'], line: '그럼 이번엔 "세라"랑 "유진". 어때, 센스 있지?' },
+      { names: ['라희', '채운'], line: '"라희"랑 "채운"! 이건 꽤 괜찮은데 ㅋㅋ' }
+    ],
+    nameAskDirect: '내 머리에선 이제 안 나오네 ㅋㅋ 네가 직접 지어 줘.'
   },
   {
     id: 'f3', theme: 'f3',
@@ -130,22 +160,28 @@ const CHARS = [
     nick: '찻집 친구',
     title: '온화한 50대 초반', lounge: '햇살 찻집', gender: 'female',
     tone: '느긋하고 포근 · 잘 받아 주는 친구',
-    desc: '차 한잔 놓고 천천히 맞장구. 계절 얘기, 산책 얘기로 마음이 느슨해집니다.',
+    desc: '차 한 잔 놓고 천천히 맞장구. 계절 얘기, 산책 얘기로 마음이 느슨해집니다.',
     voice: { pitch: 1.0, rate: 0.92 },
     ttsVoice: 'Gacrux',
     voiceCandidates: ['Gacrux', 'Vindemiatrix', 'Despina'],
-    voiceDirection: '50대 초반 한국 여성의 느긋하고 포근한 목소리로, 차 한잔 놓고 천천히 맞장구치듯 말해 줘.',
+    voiceDirection: '50대 초반 한국 여성의 느긋하고 포근한 목소리로, 차 한 잔 놓고 천천히 맞장구치듯 말해 줘.',
     tic: ['그랬구나, 천천히 얘기해 봐요', '아이고, 참', '햇살이 참 좋네요'],
     persona: '50대 초반의 온화한 여자. 말이 느긋하고 따뜻하다. 서두르지 않고 천천히 받아 준다. 차, 산책, 햇살, 계절, 손주·자식 얘기를 좋아하고, "그랬구나" 하고 웃으며 맞장구친다.',
-    topics: '계절과 날씨, 차 한잔의 여유, 산책길, 손주·자식 얘기, 오늘 있었던 소소한 일',
-    opener: '어서 와~ 나 차 한잔하고 있었어 ㅎㅎ 근데 나 아직 이름이 없네. 하나 지어 줄래?',
+    topics: '계절과 날씨, 차 한 잔의 여유, 산책길, 손주·자식 얘기, 오늘 있었던 소소한 일',
+    opener: '어서 와~ 나 차 한 잔 마시고 있었어 ㅎㅎ 근데 나 아직 이름이 없네. 하나 지어 줄래?',
     again: [
       '또 왔구나 ㅎㅎ 오늘 기분은 좀 어때?',
-      '어서 와~ 차 한잔하고 있었어 ㅎㅎ',
+      '어서 와~ 차 한 잔 마시고 있었어 ㅎㅎ',
       '왔구나. 잘 지냈어? ㅎㅎ'
     ],
     named: () => `오, ${myName()}. 좋다 ㅎㅎ 왜 그렇게 지었어? 궁금하네.`,
-    suggest: '그럼 내가 두 개 골라 볼게. "온유"랑 "가람". 어때?'
+    nameAsk: '그러고 보니 나 아직 이름이 없네 ㅎㅎ 뭐라고 불러 줄래?',
+    suggestSets: [
+      { names: ['온유', '가람'], line: '그럼 내가 두 개 골라 볼게. "온유"랑 "가람". 어때?' },
+      { names: ['다정', '솔비'], line: '그럼 "다정"이랑 "솔비" 어때?' },
+      { names: ['보미', '은솔'], line: '"보미"랑 "은솔". 이건 마음이 편해지는 이름 같아 ㅎㅎ' }
+    ],
+    nameAskDirect: '내가 아는 이름은 여기까지야 ㅎㅎ 네가 직접 지어 줄래?'
   }
 ];
 
@@ -169,6 +205,8 @@ const API_ROOT = 'https://generativelanguage.googleapis.com/v1beta/models';
 --------------------------------------------------------- */
 const STORE_KEY = 'juseonja.v1';
 const STATE_VERSION = 3;
+/* 옛 버전(존댓말 시절)의 첫 인사·재회 인사를 알아보는 표식 */
+const OLD_POLITE_GREETING = /(안녕하세요|어서 오세요|어서 와요|뵙네요|오셨네요|지내셨어요|반가워요|계셨어요|어떠세요|지어 주시겠|지어 주실래|지어 줄래요|지어 주세요|불러 주시는 대로|불러 주세요)/;
 const defaultState = () => ({
   v: STATE_VERSION,
   apiKey: '',
@@ -206,8 +244,11 @@ function load() {
     }
     // 소리 기본값은 언제나 켜짐이다.
     if (typeof merged.settings.muted !== 'boolean') merged.settings.muted = false;
+    // 이름이 아직 정해지지 않은 친구의 옛(존댓말) 첫 인사·재회 인사는 반말로 정리한다(2026-12-13 v13).
+    let polished = false;
+    Object.keys(merged.chars).forEach((cid) => { if (polishUnnamedHistory(cid, merged.chars[cid])) polished = true; });
     // 말투가 바뀐 옛 저장값은 그 자리에서 정리해 다시 저장한다(다음 실행부터도 반말 고정).
-    if ((s.v || 1) < STATE_VERSION) {
+    if ((s.v || 1) < STATE_VERSION || polished) {
       try { localStorage.setItem(STORE_KEY, JSON.stringify(merged)); } catch (e) { /* 무시 */ }
     }
     return merged;
@@ -224,6 +265,30 @@ function charState(id) {
   c.history = c.history || [];
   c.turns = c.turns || 0;          // 사용자가 말을 건 횟수
   return c;
+}
+
+/* 옛 버전(존댓말 시절)의 첫 인사·재회 인사를 알아보는 표식은 위(STORE_KEY 옆)에 있다 — load()보다 먼저 초기화돼야 한다. */
+function polishUnnamedHistory(cid, st) {
+  if (!cid || !st || st.name || !Array.isArray(st.history)) return false;
+  const c = byId(cid);
+  if (!c) return false;
+  let replaced = false;
+  let changed = false;
+  st.history = st.history.filter((m) => {
+    if (!m || m.role !== 'ai' || typeof m.text !== 'string') return true;
+    if (m.text.length > 160 || !OLD_POLITE_GREETING.test(m.text)) return true;   // 긴 답변은 인사가 아니다
+    if (!replaced) { replaced = true; changed = true; m.text = c.opener; m.speakerId = c.id; return true; }
+    changed = true;
+    return false;
+  });
+  return changed;
+}
+function normName(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
+/* 이미 다른 친구가 쓰고 있는 이름인지 */
+function otherWithName(name, selfId) {
+  const key = normName(name);
+  if (!key) return null;
+  return CHARS.find((c) => c.id !== selfId && normName(state.chars[c.id] && state.chars[c.id].name) === key) || null;
 }
 
 /* ---------------------------------------------------------
@@ -341,7 +406,7 @@ function displayName(c, st) { return st?.name || '이름 없는 친구'; }
 --------------------------------------------------------- */
 function renderHome() {
   el.greet.textContent = greetingByHour();
-  el.grid.innerHTML = CHARS.map((c) => {
+  el.grid.innerHTML = CHARS.map((c, i) => {
     const st = state.chars[c.id];
     const named = st && st.name;
     const talked = st && st.history && st.history.length > 1;
@@ -349,7 +414,7 @@ function renderHome() {
       <button class="friend-card" data-open="${c.id}" aria-label="${esc(named || c.title)} — 대화 시작">
         <div class="photo">
           <span class="lounge">${esc(c.lounge)}</span>
-          <img src="assets/portrait_${c.id}.jpg" alt="${esc(named || c.title)}" loading="lazy" />
+          <img src="assets/portrait_${c.id}.jpg" alt="${esc(named || c.title)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" />
           <div class="onphoto">
             <span class="nm">${esc(named || c.title)}${named ? `<em>${esc(c.title)}</em>` : ''}</span>
           </div>
@@ -362,6 +427,15 @@ function renderHome() {
       </button>`;
   }).join('');
   el.keyBanner.hidden = !!state.apiKey;
+  // 첫 로딩 때 카드가 잠시 검게 보이던 문제: 사진이 decoded된 뒤에 부드럽게 나타난다(2026-12-13 v13).
+  el.grid.querySelectorAll('.photo img').forEach((img) => {
+    const ready = () => img.classList.add('ready');
+    if (img.complete && img.naturalWidth) ready();
+    else {
+      img.addEventListener('load', ready, { once: true });
+      setTimeout(ready, 2500);          // 느린 회선에서도 사진이 영영 숚지 않게
+    }
+  });
 }
 el.grid.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-open]');
@@ -916,20 +990,27 @@ function showVoiceNote(kind) {
 }
 
 let speakSeq = 0;
+/* 말하기 — 끝나면 어떻게 들렸는지 돌려준다(설정의 소리 테스트 문구에 쓴다).
+   { ok, via: 'tts'|'local'|'muted'|'blocked'|'fail'|'empty', why } */
 async function speak(text, c) {
-  if (state.settings.muted) return;
+  if (state.settings.muted) return { ok: false, via: 'muted', why: '' };
   const clean = speechText(text);
-  if (!clean) return;
+  if (!clean) return { ok: false, via: 'empty', why: '' };
   if (!c) c = byId(currentId) || CHARS[0];
   const my = ++speakSeq;
   speaking = true;
   setWave('speaking');
+  let via = '';
   try {
     let played = false;
     const ttsReady = state.apiKey && c.ttsVoice
       && Date.now() >= ttsBlockedUntil && Date.now() >= ttsQuotaUntil;
-    if (ttsReady) played = await speakTts(clean, c, my);
-    if (played === 'blocked') { showVoiceNote(''); return; }   // 허용 안내를 띄웠다 (기기 음성도 같이 막힌다)
+    if (ttsReady) {
+      const r = await speakTts(clean, c, my);
+      if (r === true) { played = true; via = 'tts'; }
+      else played = r;
+    }
+    if (played === 'blocked') { showVoiceNote(''); return { ok: false, via: 'blocked', why: lastPlayError }; }   // 허용 안내를 띄웠다 (기기 음성도 같이 막힌다)
     if (!played && my === speakSeq) {
       // AI 목소리(Gemini TTS)를 못 썼다 → 기기 음성으로 대신 읽는다.
       // 사용자가 "왜 목소리가 다르지?" 하고 오해하지 않도록 화면에도 알린다(2026-12-13 v12).
@@ -940,6 +1021,7 @@ async function speak(text, c) {
         if (/말하는 중/.test(line) && !/기기 음성/.test(line)) el.chatStatus.textContent = `${line} · 기기 음성`;
       }
       played = await speakLocal(clean, c);
+      if (played) via = 'local';
       // 말이 끝난 뒤: 한도(429)·연속 실패로 계속 기기 음성일 때만 안내를 남긴다.
       if (expected) showVoiceNote(fallbackNoteKind());
     }
@@ -957,9 +1039,11 @@ async function speak(text, c) {
         });
       }
     }
+    return { ok: !!played, via: played ? (via || 'local') : 'fail', why: lastTtsError || lastPlayError || '' };
   } catch (e) {
     console.warn('[소리]', e);
     /* 소리는 실패해도 대화는 이어 간다 */
+    return { ok: false, via: 'fail', why: String((e && e.message) || e) };
   } finally {
     if (my === speakSeq) {
       speaking = false;
@@ -1108,7 +1192,7 @@ function showMicGuide(kind) {
     <div class="note-box ${unsupported ? '' : 'warn'}">
       ${unsupported
         ? '이 브라우저에는 음성 인식 기능이 없어요. <b>안드로이드 크롬</b>이나 <b>PC 크롬·엣지</b>에서 열면 말로 대화할 수 있어요. 지금은 아래 글자 입력으로 그대로 테스트하실 수 있습니다.'
-        : '마이크 권한이 막혀 있어요. 주소창 옆 자물쇠(또는 ⓘ) 아이콘을 눌러 <b>마이크 → 허용</b>으로 바꾸고, 페이지를 새로 고쳐 주세요.'}
+        : '마이크 권한이 막혀 있어요. 주소창 옆의 자물쇠(또는 ⓘ) 아이콘을 눌러 <b>마이크 → 허용</b>으로 바꾸고, 페이지를 새로 고쳐 주세요.'}
     </div>
     ${unsupported ? '' : `<div class="note-box">말이 끝나면 잠시 기다려 주세요. 2초쯤 조용하면 자동으로 보내집니다.</div>`}
     <button class="btn primary block" data-close-modal>알겠어요</button>
@@ -1155,6 +1239,12 @@ async function openChat(id, opts = {}) {
   if (!st.history.length) {
     if (!opts.silent) await startFirstMeeting(c, st);
     else { st.met = true; save(); }
+  } else if (!st.name) {
+    // 이름이 아직 정해지지 않은 채로 다시 들어왔다 → 재회 인사 대신 반말로 이름 짓기를 이어서 묻는다(2026-12-13 v13).
+    st.lastSeen = Date.now();
+    if (st.stage !== 'naming') st.stage = 'ask';
+    save();
+    if (!opts.silent) await startNamingBack(c, st);
   } else {
     st.lastSeen = Date.now();
     save();
@@ -1257,11 +1347,30 @@ function hideTyping() { const t = document.getElementById('typing'); if (t) t.re
    12. 첫 만남
 --------------------------------------------------------- */
 async function startFirstMeeting(c, st) {
-  const open = st.met ? greetBack(c) : c.opener;
+  // 이름이 아직 없으면 (기록이 비워졌더라도) 재회 인사가 아닌 반말 첫인사로 이름을 묻는다.
+  const open = (!st.name || !st.met) ? c.opener : greetBack(c);
   const msg = { role: 'ai', text: open, ts: Date.now() };
   st.met = true;
   pushMsg(msg);
   await deliver([{ speakerId: c.id, text: open }]);
+}
+
+/* 이름이 없는 친구를 다시 열었을 때: 재회 인사 대신 반말로 이름 짓기를 이어서 묻는다. */
+async function startNamingBack(c, st) {
+  // 마지막 말풍선이 이미 이름을 묻고 있으면 같은 질문을 또 쌓지 않고 그 말을 다시 건다.
+  const last = [...st.history].reverse().find((m) => m.role === 'ai' && m.text);
+  const asked = last && /이름/.test(last.text) && /(지어|불러|뭐라고)/.test(last.text);
+  if (asked) {
+    await deliver([{ speakerId: c.id, text: last.text }]);
+    save();
+    return;
+  }
+  const line = st.stage === 'naming'
+    ? '아직 이름 안 정했지 ㅋㅋ 아까 말한 것 중에 골라도 되고, 새로 지어 줘도 돼!'
+    : (c.nameAsk || '아 맞다, 나 아직 이름이 없잖아 ㅋㅋ 뭐라고 불러 줄래?');
+  pushMsg({ role: 'ai', speakerId: c.id, text: line, ts: Date.now() });
+  save();
+  await deliver([{ speakerId: c.id, text: line }]);
 }
 
 /* 재방문 인사: 이미 이야기한 친구를 다시 골랐을 때 짧게 먼저 말을 건다.
@@ -1333,10 +1442,14 @@ A는 너(${c.title}), B는 함께 온 친구(${g.title})다.`;
 [아주 중요한 순간]
 사용자가 방금 네 이름을 "${st.name}"(이)라고 지어 주었다. 이름이 마음에 든다는 반응을 먼저 보이고, 곧바로 "근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ" 취지로 가볍게 되묻는다. 1~2문장이면 충분하다. 다른 화제로 넘어가지 마라.`;
   } else if (st.stage === 'naming' ) {
+    const told = (st.suggested || []).map((n) => `"${n}"`).join(', ');
     s += `
 
 [아주 중요한 순간]
-사용자가 이름 짓기를 네게 맡겼다. 네 성격에 어울리는 이름 두 개를 재미있게 던지고, 하나 골라 달라고 한다. 2문장 안으로.`;
+사용자가 이름 짓기를 네게 맡겼다. 네 성격에 어울리는 이름 두 개를 재미있게 던지고, 하나 골라 달라고 한다. 2문장 안으로.
+- 이미 제안한 이름(${told || '없음'})은 다시 쓰지 마라. 사용자가 "별로야"·"다른 거"라고 하면 새 이름 두 개를 내라.
+- 후보를 여러 번 거절당하면 억지로 더 짓지 말고 "네가 직접 지어 줘"라고 부탁해라.
+- 이름 후보는 따옴표로 감싸 쓴다.`;
   } else if (st.stage === 'done' && st.name && (flags.justNamed || st.justNamed)) {
     s += `
 
@@ -1512,8 +1625,8 @@ function parseTurns(text, c, g) {
 const DEMO = {
   m1: {
     react: ['아이고 그래?', '허허 그거 웃기네 ㅋㅋ', '아 진짜?', '그래서 어쩌다 그랬어 ㅋㅋ'],
-    ask: ['오늘은 뭐 하고 있었어?', '밥은 먹었어?', '그거 재밌었겠네 ㅋㅋ', '커피 한잔은 했어?'],
-    topic: ['나 지금 혼자 앉아서 멍때리는 중이야 ㅋㅋ', '아까 안주 생각하다가 침 넘어갔어.', '오늘 TV에 옛날 프로 하더라.']
+    ask: ['오늘은 뭐 하고 있었어?', '밥은 먹었어?', '그거 재밌었겠네 ㅋㅋ', '커피 한 잔은 했어?'],
+    topic: ['나 지금 혼자 앉아서 멍 때리는 중이야 ㅋㅋ', '아까 안주 생각하다가 침 넘어갔어.', '오늘 TV에 옛날 프로 하더라.']
   },
   m2: {
     react: ['아 그거 좀 웃기네 ㅋㅋ', '허, 그건 좀 아니지', '아이고 그랬네', '그건 좀 팩폭인데 ㅋㅋ'],
@@ -1537,8 +1650,8 @@ const DEMO = {
   },
   f3: {
     react: ['아 그랬구나 ㅎㅎ', '허허 참 ㅋㅋ', '아이고 그래?', '그거 참 재밌네 ㅎㅎ'],
-    ask: ['오늘은 뭐 했어?', '차 한잔은 했어?', '오늘 날씨 어땠어?', '기분은 좀 어때?'],
-    topic: ['오늘 햇살이 참 좋더라.', '아침에 차 한잔 마시면서 창밖을 봤어.', '계절이 참 빨리 바뀌네 ㅎㅎ']
+    ask: ['오늘은 뭐 했어?', '차 한 잔은 했어?', '오늘 날씨 어땠어?', '기분은 좀 어때?'],
+    topic: ['오늘 햇살이 참 좋더라.', '아침에 차 한 잔 마시면서 창밖을 봤어.', '계절이 참 빨리 바뀌네 ㅎㅎ']
   }
 };
 
@@ -1617,6 +1730,63 @@ function extractName(text) {
 function isNamingDelegation(text) {
   return classifyNamingInput(text).type === 'delegate';
 }
+/* "둘 다 별로야" 같은 거절·재요청 */
+function isNameRejection(text) {
+  const s = String(text || '').replace(/\s+/g, '');
+  if (!s) return false;
+  if (/^(응|어|그래|좋아|네|예|콜|오케이)$/.test(s)) return false;   // 짧은 긍정은 거절이 아니다
+  return /(별로|다른거|다른걸|다른이름|딴거|딴걸|말고|싫|마음에안|노노|아니|그거말고|그건아니)/.test(s);
+}
+/* 문자에서 따옴표로 말한 이름 후보만 뽑는다 */
+function quotedNames(text) {
+  return (String(text || '').match(/["'“”‘’]([^"'“”‘’]{1,10})["'“”‘’]/g) || [])
+    .map((x) => x.replace(/["'“”‘’]/g, '').trim()).filter(Boolean);
+}
+function rememberSuggested(st, names) {
+  if (!Array.isArray(st.suggested)) st.suggested = [];
+  (names || []).forEach((n) => {
+    if (n && !st.suggested.some((x) => normName(x) === normName(n))) st.suggested.push(n);
+  });
+}
+/* 거절당했을 때 다음 후보 세트(이미 낸 후보는 다시 쓰지 않는다). 세트를 다 쓰명 null. */
+function nextSuggestion(c, st) {
+  const sets = Array.isArray(c.suggestSets) ? c.suggestSets : [];
+  const idx = (typeof st.suggestIdx === 'number' ? st.suggestIdx : 0) + 1;
+  st.suggestIdx = idx;
+  if (idx < sets.length) {
+    rememberSuggested(st, sets[idx].names);
+    return sets[idx];
+  }
+  return null;
+}
+/* 이름을 확정한다. 이미 다른 친구가 쓰는 이름이면 한 번 물어보고 확정하지 않는다(return false). */
+async function commitName(c, st, nm) {
+  const name = String(nm || '').trim();
+  if (!name) return false;
+  const dup = otherWithName(name, c.id);
+  if (dup) {
+    st.dupPending = name;
+    await replyWithLocal(c, `"${name}"? 그 이름은 이미 ${dup.nick || dup.title}한테 지어 줬잖아! 다른 이름으로 할래, 아니면 이걸로 구분할래?`);
+    return false;
+  }
+  st.name = name;
+  st.dupPending = '';
+  st.stage = 'explain';
+  updateStageName();
+  el.stage.classList.add('has-name');
+  return true;
+}
+/* 중복 이름 확인에 대한 대답: 'accept' | 'other' | 'name' | '' */
+function classifyDupAnswer(text, pending) {
+  const s = String(text || '').replace(/\s+/g, '');
+  if (!s) return '';
+  if (/(다른|딴|새로|말고|싫)/.test(s)) return 'other';
+  if (pending && s.includes(normName(pending))) return 'accept';
+  if (/^(이걸로|이걸|그걸로|그걸|같아도돼|같아도|같이|그래|응|어|네|예|좋아|괜찮아|그냥|맞아|오케이|ok|콜)/i.test(s)) return 'accept';
+  if (/(이걸로|그걸로|같아도|같이|구분|괜찮|좋아|그래|응|콜)/.test(s)) return 'accept';
+  if (extractName(text)) return 'name';
+  return '';
+}
 
 async function send(text) {
   const c = byId(currentId);
@@ -1636,16 +1806,46 @@ async function send(text) {
   pushMsg({ role: 'user', text: clean, ts: Date.now() });
   st.turns = (st.turns || 0) + 1;
 
+  // 이미 다른 친구가 쓰는 이름이라고 한 번 물어본 뒤의 대답(2026-12-13 v13)
+  if (st.dupPending) {
+    const pending = st.dupPending;
+    const answer = classifyDupAnswer(clean, pending);
+    if (answer === 'accept') {
+      st.name = pending;
+      st.dupPending = '';
+      st.stage = 'explain';
+      updateStageName();
+      el.stage.classList.add('has-name');
+      await respond(c, st, clean, null, { justNamed: false });
+      save();
+      return;
+    }
+    if (answer === 'other') {
+      st.dupPending = '';
+      await replyWithLocal(c, '그럼 다른 이름 하나 지어 줘! 뭐라고 불러 줄래?');
+      save();
+      return;
+    }
+    if (answer === 'name') {
+      st.dupPending = '';
+      if (!(await commitName(c, st, extractName(clean)))) return;
+      await respond(c, st, clean, null, { justNamed: false });
+      save();
+      return;
+    }
+    await replyWithLocal(c, '아 ㅋㅋ 그럼 이걸로 할래, 다른 이름으로 할래?');
+    save();
+    return;
+  }
+
   // 이름 정정·변경: 한 번 정해진 이름도 대화로 고칠 수 있어야 한다
   if (st.name && (st.stage === 'explain' || st.stage === 'done')) {
     const rename =
       clean.match(/이름(?:은|을)\s*([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)?\s*(?:바꿔|할게|하자|해줘|정해)/) ||
       clean.match(/([가-힣A-Za-z0-9]{1,8}?)(?:으로|로)\s*이름\s*(?:바꿔|정해)/);
     if (rename && isPlausibleName(rename[1]) && rename[1] !== st.name) {
-      st.name = rename[1];
-      st.stage = 'explain';
-      updateStageName();
-      el.stage.classList.add('has-name');
+      // 다른 친구가 이미 쓰는 이름이면 한 번 확인한다(2026-12-13 v13)
+      if (!(await commitName(c, st, rename[1]))) return;
     } else if (rename && rename[1] === st.name) {
       // 같은 이름을 다시 말한 것은 뜻 설명이 아니라 확인이다. "왜 그 이름으로?"를 또 묻지 않는다.
       st.stage = 'done';
@@ -1654,7 +1854,7 @@ async function send(text) {
       st.stage = 'ask';
       updateStageName();
       el.stage.classList.remove('has-name');
-      await replyWithLocal(c, '아 ㅋㅋ 알겠어, 그건 취소! 그럼 뭐라고 불러줄래? 후보 필요하면 추천해 달라고 해 봐.');
+      await replyWithLocal(c, '아 ㅋㅋ 알겠어, 그건 취소! 그럼 뭐라고 불러 줄래? 후보 필요하면 추천해 달라고 해 봐.');
       save();
       return;
     }
@@ -1668,15 +1868,13 @@ async function send(text) {
     if (naming.type === 'delegate') {
       // "뭐가 좋을까?" 같은 되물음은 이름이 아니라 후보를 던져 달라는 뜻
       st.stage = 'naming';
+      if (typeof st.suggestIdx !== 'number') st.suggestIdx = 0;
     } else if (naming.type === 'name') {
-      st.name = naming.name;
-      st.stage = 'explain';
-      updateStageName();
-      el.stage.classList.add('has-name');
+      if (!(await commitName(c, st, naming.name))) return;
     } else {
       st.stage = 'ask';
       // 인사나 일상 얘기면 이름으로 오인하지 않고 가볍게 받아 준 뒤 다시 묻는다
-      await replyWithLocal(c, '아 ㅋㅋ 그 얘기도 좋은데, 나 아직 이름이 없잖아. 뭐라고 불러줄래? 부르고 싶은 대로!');
+      await replyWithLocal(c, '아 ㅋㅋ 그 얘기도 좋은데, 나 아직 이름이 없잖아. 뭐라고 불러 줄래? 부르고 싶은 대로!');
       return;
     }
   } else if (st.stage === 'explain') {
@@ -1685,30 +1883,34 @@ async function send(text) {
   } else if (st.stage === 'naming') {
     // 제안한 이름 중 고르거나 새 이름
     const lastAi = [...st.history].reverse().find((m) => m.role !== 'user' && m.role !== 'system');
-    const quoted = (lastAi?.text.match(/["'“”‘’]([^"'“”‘’]{1,10})["'“”‘’]/g) || [])
-      .map((x) => x.replace(/["'“”‘’]/g, '').trim()).filter(Boolean);
+    const quoted = quotedNames(lastAi?.text);
+    rememberSuggested(st, quoted);
     let nm = quoted.find((n) => clean.includes(n)) || null;
-    // "첫 번째", "두 번째", "1번", "2번"으로 고른 경우
-    if (!nm && quoted.length) {
+    const reject = isNameRejection(clean);
+    // "첫 번째", "두 번째", "1번", "2번"으로 고른 경우 ("둘 다 별로야" 같은 거절은 여기서 제외)
+    if (!nm && quoted.length && !reject) {
       if (/(첫|1\s*번|앞)/.test(clean)) nm = quoted[0];
       else if (/(두|2\s*번|뒤)/.test(clean)) nm = quoted[1] || quoted[0];
     }
     if (!nm) {
       const naming = classifyNamingInput(clean);
       if (naming.type === 'name') nm = naming.name;
-      else if (naming.type === 'chat' && !/(다른|별로|싫|아니)/.test(clean)) {
+      else if (reject || naming.type === 'delegate') {
+        // 거절·재요청: 같은 후보를 다시 내지 않고 다음 후보 세트로 넘어간다(2026-12-13 v13).
+        const next = nextSuggestion(c, st);
+        if (next) { await replyWithLocal(c, next.line); save(); return; }
+        await replyWithLocal(c, c.nameAskDirect || '내가 아는 이름은 여기까지야. 네가 직접 하나 지어 줘!');
+        save();
+        return;
+      } else if (naming.type === 'chat') {
         // 후보와 상관없는 말이면 이름으로 오인하지 않고 다시 고르게 한다
         const opts = quoted.length ? quoted.map((n) => `"${n}"`).join('이랑 ') : '아까 말한 후보';
         await replyWithLocal(c, `아 ㅋㅋ 그 얘기도 좋은데, 이름부터 정하자. ${opts} 중에 골라 보거나, 다른 이름 있으면 말해 봐!`);
         return;
       }
-      // delegate·"다른 거"면 naming 단계에 머물러 새 후보를 던진다
     }
     if (nm) {
-      st.name = nm;
-      st.stage = 'explain';
-      updateStageName();
-      el.stage.classList.add('has-name');
+      if (!(await commitName(c, st, nm))) return;
     }
   }
 
@@ -1737,6 +1939,8 @@ async function respond(c, st, userText, hidden, flags = {}) {
       const raw = await callGemini(system, contents, !!g);
       if (g) turns = parseTurns(raw, c, g);
       else turns = [{ role: 'ai', speakerId: c.id, text: raw.trim() }];
+      // 이름 후보 단계에서는 모델이 낸 후보도 기억해, 다음 거절 때 같은 이름을 반복하지 않게 한다.
+      if (st.stage === 'naming') turns.forEach((t) => rememberSuggested(st, quotedNames(t.text)));
     } else {
       // 미리보기 모드
       await sleep(600 + Math.random() * 500);
@@ -1747,7 +1951,12 @@ async function respond(c, st, userText, hidden, flags = {}) {
         if (st.stage === 'explain' && st.name) {
           txt = `오, ${st.name}? 괜찮네! 근데 왜 그 이름으로 지었어? 내 이름이니까 뜻은 알고 불려야지 ㅋㅋ`;
         } else if (st.stage === 'naming') {
-          txt = c.suggest;
+          // 거절당하면 다음 후보 세트로 넘어간다(미리보기 고정 응답).
+          const sets = Array.isArray(c.suggestSets) ? c.suggestSets : [];
+          const idx = Math.min(typeof st.suggestIdx === 'number' ? st.suggestIdx : 0, Math.max(0, sets.length - 1));
+          const set = sets[idx];
+          if (set) { rememberSuggested(st, set.names); txt = set.line; }
+          else txt = c.nameAskDirect || '내가 아는 이름은 여기까지야. 네가 직접 하나 지어 줘!';
         } else if (flags.justNamed) {
           txt = c.named();
         } else {
@@ -1978,7 +2187,7 @@ function openKeyModal(firstRun) {
   openModal('Gemini API 키', `
     <div class="note-box">
       <b>이 테스트 앱은 실제 AI와 대화합니다.</b><br />
-      Google AI Studio에서 무료로 만드는 '열쇠' 같은 것입니다. 만들어서 아래 칸에 붙여 넣으면 바로 대화가 됩니다. 이 열쇠는 <b>지금 쓰는 이 기기에만</b> 저장되고, 대화할 때 Google 서버로만 전송됩니다.
+      Google AI Studio에서 무료로 만들 수 있는 '열쇠' 같은 것입니다. 만들어서 아래 칸에 붙여 넣으면 바로 대화가 됩니다. 이 열쇠는 <b>지금 쓰는 이 기기에만</b> 저장되고, 대화할 때 Google 서버로만 전송됩니다.
     </div>
     <div class="field">
       <label for="key-input">API 키</label>
@@ -2061,10 +2270,52 @@ function deviceVoiceHint() {
   return s;
 }
 
+/* 소리 테스트 결과 문구 — 버튼 아래에 남겨, 미리보기·무음·한도 상태에서도 동작 여부를 바로 보게 한다(2026-12-13 v13). */
+function setTestResult(id, text, state) {
+  const n = document.getElementById(id);
+  if (!n) return;
+  n.textContent = text;
+  if (state) n.dataset.state = state; else n.removeAttribute('data-state');
+}
+function soundTestMessage(res) {
+  const r = res || {};
+  if (r.via === 'muted') return '소리가 꺼져 있어요. 아래 소리 스위치를 켜고 다시 해 보세요.';
+  if (r.via === 'blocked') return '브라우저가 소리를 막았어요. 안내에서 "소리 켜기"를 눌러 주세요.';
+  if (r.via === 'tts') return 'AI 목소리로 재생했어요.';
+  if (r.via === 'local') {
+    const quota = !!state.apiKey && Date.now() < ttsQuotaUntil;
+    return '기기 음성으로 테스트했어요.' + (quota ? ' AI 목소리 무료 한도 중이라 잠시 이렇게 들려요.' : '');
+  }
+  const why = String((r && r.why) || '').replace(/\s+/g, ' ').slice(0, 80);
+  return '오류: ' + (why || '소리가 나지 않았어요');
+}
+async function runVoiceTest(kind, btn) {
+  const c = byId(currentId) || CHARS[0];
+  const id = kind === 'preview' ? 'voice-preview-result' : 'sound-test-result';
+  const line = kind === 'preview'
+    ? `안녕, 나는 ${charState(c.id).name || c.title}이야. 이 목소리 어때?`
+    : '소리가 잘 들리면 이 문장이 또렷하게 들릴 거예요. 하나, 둘, 셋.';
+  setTestResult(id, '재생 중…', 'busy');
+  if (btn) btn.disabled = true;
+  unlockAudio(true);
+  let res = null;
+  try { res = await speak(line, c); } catch (e) { res = { ok: false, via: 'fail', why: String(e) }; }
+  setTestResult(id, soundTestMessage(res), (res && res.via) || 'fail');
+  if (btn) btn.disabled = false;
+  const last = document.getElementById('last-sound-state');
+  if (last) {
+    const why = (res && res.why) || lastTtsError || lastPlayError;
+    if (why) { last.hidden = false; last.textContent = '마지막 소리 상태: ' + why.slice(0, 120); }
+  }
+}
+
 function openSettings() {
   const s = state.settings;
   const ko = koVoices();
-  const voiceChar = byId(currentId) || CHARS[0];
+  const chat = currentId ? byId(currentId) : null;
+  const chatName = chat ? (state.chars[chat.id] && state.chars[chat.id].name) || chat.title : '';
+  const voiceChar = chat || CHARS[0];
+  const lastSound = lastTtsError || lastPlayError;
   openModal('설정', `
     <div class="field">
       <span class="lab">말투</span>
@@ -2078,6 +2329,7 @@ function openSettings() {
       <div class="row-btns">
         <button class="btn ghost" id="btn-test-voice">확정 목소리 미리 듣기</button>
       </div>
+      <p class="hint test-result" id="voice-preview-result" role="status"></p>
       <p class="hint">모든 친구의 목소리는 1번 후보로 확정했습니다. 무료 키 한도(429)를 아끼려고 후보 비교 청취는 두지 않아요.</p>
       <select id="sel-voice" aria-label="대신 읽을 때 쓸 기기 음성">
         <option value="">기기 음성 — 남자/여자 성격에 맞게 자동</option>
@@ -2085,7 +2337,7 @@ function openSettings() {
       </select>
       ${deviceVoiceHint()}
       <p class="hint">${state.apiKey ? '키가 있으면 Gemini 실제 목소리로 읽습니다. 위 선택은 목소리를 못 받을 때 대신 읽는 기기 음성입니다.' : (ko.length ? `키를 넣으면 Gemini 실제 목소리로 읽습니다. 지금은 이 기기의 한국어 음성 ${ko.length}개 중에서 골라 읽습니다.` : '이 브라우저에서 한국어 음성을 찾지 못했어요. 키를 넣으면 Gemini 실제 목소리로 읽습니다.')}</p>
-      ${(lastTtsError || lastPlayError) ? `<p class="hint">마지막 소리 상태: ${esc((lastTtsError || lastPlayError).slice(0, 120))}</p>` : ''}
+      <p class="hint" id="last-sound-state"${lastSound ? '' : ' hidden'}>마지막 소리 상태: ${esc((lastSound || '').slice(0, 120))}</p>
     </div>
 
     <div class="field">
@@ -2107,15 +2359,17 @@ function openSettings() {
         <button class="btn ghost" id="btn-sound-test">소리 테스트</button>
         ${(state.settings.soundWarnOff || soundGuideShown) ? '<button class="btn ghost" id="btn-sound-guide-back">소리 안내 다시 보기</button>' : ''}
       </div>
+      <p class="hint test-result" id="sound-test-result" role="status"></p>
     </div>
 
     <div class="field">
       <span class="lab">대화 기록</span>
       <p class="hint" style="margin-top:0">기록은 이 브라우저에만 저장됩니다.</p>
       <div class="row-btns">
-        <button class="btn danger" id="btn-clear-chat">이 친구와의 대화 지우기</button>
+        ${chat ? `<button class="btn danger" id="btn-clear-chat">${esc(chatName)}${josaWa(chatName)}의 대화 지우기</button>` : ''}
         <button class="btn danger" id="btn-clear-all">전체 초기화</button>
       </div>
+      ${chat ? '' : '<p class="hint">친구 한 명과의 대화만 지우려면 그 친구와의 대화방에서 설정(⚙)을 열어 주세요.</p>'}
     </div>
 
     <p class="fine">내 AI친구 주선자 · 테스트 빌드. 음성 인식은 크롬(안드로이드/PC)에서 가장 잘 됩니다.</p>
@@ -2127,15 +2381,11 @@ function openSettings() {
     body.querySelector('#sel-voice').addEventListener('change', (e) => {
       state.settings.voiceURI = e.target.value; save();
     });
-    body.querySelector('#btn-test-voice').addEventListener('click', async () => {
-      const c = byId(currentId) || CHARS[0];
-      unlockAudio(true);
-      await speak(`안녕, 나는 ${charState(c.id).name || c.title}이야. 이 목소리 어때?`, c);
+    body.querySelector('#btn-test-voice').addEventListener('click', (ev) => {
+      runVoiceTest('preview', ev.currentTarget);
     });
-    body.querySelector('#btn-sound-test').addEventListener('click', async () => {
-      unlockAudio(true);
-      const c = byId(currentId) || CHARS[0];
-      await speak('소리가 잘 들리면 이 문장이 또렷하게 들릴 거예요. 하나, 둘, 셋.', c);
+    body.querySelector('#btn-sound-test').addEventListener('click', (ev) => {
+      runVoiceTest('sound', ev.currentTarget);
     });
     const guideBack = body.querySelector('#btn-sound-guide-back');
     if (guideBack) guideBack.addEventListener('click', () => {
@@ -2146,10 +2396,12 @@ function openSettings() {
       toast('소리 실패 안내를 다시 띄웁니다.');
     });
     body.querySelector('#btn-key-open').addEventListener('click', () => { closeModal(); setTimeout(() => openKeyModal(false), 120); });
-    body.querySelector('#btn-clear-chat').addEventListener('click', () => {
+    const clearChatBtn = body.querySelector('#btn-clear-chat');
+    if (clearChatBtn) clearChatBtn.addEventListener('click', () => {
       if (!currentId) { toast('먼저 친구를 골라 주세요.'); return; }
       const st = charState(currentId);
       st.history = []; st.name = ''; st.stage = 'ask'; st.group = null; st.groupName = null; st.justNamed = false;
+      st.dupPending = ''; st.suggestIdx = 0; st.suggested = [];
       st.met = false;
       groupPartnerId = null;
       save(); closeModal();
