@@ -242,6 +242,8 @@ const el = {
   stageImg: $('#stage-img'),
   stageName: $('#stage-name-tag'),
   caption: $('#caption'),
+  voiceNote: $('#voice-note'),
+  voiceNoteText: $('#voice-note-text'),
   wave: $('#wave'),
   log: $('#chat-log'),
   avatar: $('#chat-avatar'),
@@ -414,25 +416,62 @@ if ('speechSynthesis' in window) {
 }
 function koVoices() { return voices.filter((v) => /^ko/i.test(v.lang)); }
 
+/* ---------------------------------------------------------
+   기기 음성의 성별 추정 (2026-12-13 v12)
+   · 안드로이드 크롬은 한국어 음성이 "Google 한국어" 하나뿐인 기기가 많고, 그 음성은 여성이다.
+     백발 꽃중년(m1)이 여자 목소리로 들리던 원인이 이것이다.
+   · 이름에 'female'은 'male'을 품고 있으므로 여성 표시를 먼저 본다.
+--------------------------------------------------------- */
+const VOICE_FEMALE_MARK = /(female|woman|girl|여성|여자|아가씨|언니|누나|이모|숙녀)/i;
+const VOICE_MALE_MARK = /(male|\bman\b|boy|남성|남자|아저씨|삼촌|아버지|할아버지|총각)/i;
+/* 기기(안드로이드·크롬OS·삼성·아이폰)에 흔한 한국어 음성 이름 */
+const VOICE_FEMALE_NAMES = /(yuna|yoona|heami|sunhi|sunhee|jihye|sora|narae|yuri|seoyeon|seohyun|jimin|eunji|hyeri|soyeon|minji|jiwoo|hana|bora|yerin|chaewon|dabin|gyuri|naeun|eunjung|jieun|jina|jiyeon|suji|sujin|hyejin|eunhye|miyoung|kyunghee|sungeun|eunju|junghwa|sohee)/i;
+const VOICE_MALE_NAMES = /(minsu|minsoo|injun|injoong|hyunsu|hyunsoo|jinho|jinhyeok|yong|guk|gook|cheol|chul|sangho|sangmin|hyeon|hyunwoo|gwang|bong|junho|seojun|minho|dongwon|seokjin|taeyang|jaewon|kihun|namgil|jongho|youngchul|youngho|daeho|seungho|junseok|sanghoon|sanghoo)/i;
+function voiceGender(v) {
+  if (!v) return 'unknown';
+  const n = `${v.name || ''} ${v.voiceURI || ''}`;
+  if (VOICE_FEMALE_MARK.test(n)) return 'female';
+  if (VOICE_MALE_MARK.test(n)) return 'male';
+  if (VOICE_FEMALE_NAMES.test(n)) return 'female';
+  if (VOICE_MALE_NAMES.test(n)) return 'male';
+  return 'unknown';
+}
+function voiceGenderLabel(v) {
+  const g = voiceGender(v);
+  return g === 'male' ? '남성' : g === 'female' ? '여성' : '성별 미표시';
+}
+
 function pickVoice(c) {
+  const want = (c && c.gender === 'male') ? 'male' : 'female';
   const list = koVoices();
   if (!list.length) {
     const all = voices;
     return all.length ? all[0] : null;
   }
+  // 설정에서 직접 고른 음성은 그대로 존중한다(자동 선택보다 우선).
   const uri = state.settings.voiceURI;
   if (uri) {
     const found = list.find((v) => v.voiceURI === uri);
     if (found) return found;
   }
-  if (list.length === 1) return list[0];
-  const maleHint = /male|남|Minsu|InJoon|Jinho|Yong|Gook|Cheol|Sang|Hyeon|Gwang|Bong|Jun|Min/i;
-  const femaleHint = /female|여|Yuna|Heami|SunHi|Jihye|Sora|Narae|Yuri|Seo|Ji/i;
-  const wanted = (c && c.gender === 'male') ? maleHint : femaleHint;
-  const hit = list.find((v) => wanted.test(v.name));
-  if (hit) return hit;
-  // 이름 힌트가 없으면 성별별로 다른 인덱스를 쓴다
-  return (c && c.gender === 'male') ? list[0] : list[list.length - 1];
+  // 1) 캐릭터 성별과 이름이 맞는 음성 → 2) 성별 표시가 없는 음성 → 3) 나머지
+  const exact = list.find((v) => voiceGender(v) === want);
+  if (exact) return exact;
+  const neutral = list.find((v) => voiceGender(v) === 'unknown');
+  if (neutral) return neutral;
+  return want === 'male' ? list[0] : list[list.length - 1];
+}
+
+/* 기기 음성으로 읽을 때의 톤.
+   · 고른 음성이 캐릭터 성별과 맞으면 음성 자체를 살린다(기존처럼 좁게만 보정).
+   · 남성 캐릭터인데 남성 음성이 없어 여성 음성으로 읽히면, 예전 Math.max(0.88, …) 때문에
+     여자 목소리 그대로였다. 이때는 피치를 0.62~0.75로 확실히 낮춰 구분되게 한다. */
+function localPitchFor(c, v) {
+  const want = (c && c.gender === 'male') ? 'male' : 'female';
+  const base = (c && c.voice && c.voice.pitch) || 1;
+  if (voiceGender(v) === want) return Math.round(Math.max(0.88, Math.min(1.06, base)) * 100) / 100;
+  if (want === 'male') return Math.round(Math.max(0.62, Math.min(0.75, 0.64 + (base - 0.9))) * 100) / 100;
+  return Math.round(Math.max(1.02, Math.min(1.08, base)) * 100) / 100;
 }
 
 /* 읽기 전처리: 화면에 보이는 글자를 소리로 읽었을 때 자연스럽게 만든다.
@@ -474,7 +513,6 @@ let ttsQuotaUntil = 0;       // 429(무료 한도)를 받은 뒤에는 잠시 TT
 const TTS_QUOTA_COOLDOWN = 60 * 1000;
 let soundGuideShown = false;
 let soundWarnShown = false;   // '소리가 나오지 않았어요' 안내를 이번 세션에 이미 보여 줬는지
-let ttsFallbackNotified = false; // '기기 음성으로 대신할게요' 안내도 한 번만
 let pendingSoundRetry = null; // 소리 허용 뒤 다시 들려줄 대사
 const ttsCache = new Map(); // 같은 문장은 다시 받지 않는다 (최대 40개)
 const ttsNoDirection = new Set(); // 지시문까지 읽어 버린 목소리는 대사만 보낸다
@@ -781,7 +819,7 @@ async function speakTts(clean, c, my) {
     if (ttsFails >= 3) {
       ttsFails = 0;
       ttsBlockedUntil = Date.now() + 10 * 60 * 1000;
-      if (!ttsFallbackNotified) { ttsFallbackNotified = true; toast('목소리를 잠시 기기 음성으로 대신할게요.'); }
+      // 예전에는 여기서 토스트를 띄웠지만, 이제 화면 아래 '기기 음성으로 대체 중' 안내가 같은 역할을 합니다(중복 알림 방지).
     }
     return false;
   }
@@ -802,9 +840,9 @@ function speakLocal(clean, c) {
         const u = new SpeechSynthesisUtterance(clean);
         const v = pickVoice(c);
         if (v) { u.voice = v; u.lang = v.lang || 'ko-KR'; } else { u.lang = 'ko-KR'; }
-        // 기기 음성은 6명이 한 목소리인 기기가 많다. pitch를 크게 흔들면 기계음만 커지므로 좁게 쓴다.
-        const p = (c && c.voice && c.voice.pitch) || 1;
-        u.pitch = Math.max(0.88, Math.min(1.06, p));
+        // 기기 음성은 6명이 한 목소리인 기기가 많다. 성별이 맞는 음성이면 음성을 살리고,
+        // 남성 캐릭터에 여성 음성밖에 없으면 톤을 낮춰 구분되게 한다(localPitchFor).
+        u.pitch = localPitchFor(c, v);
         const prod = ((c && c.voice && c.voice.rate) || 1) * (state.settings.rate || 1);
         u.rate = Math.max(0.6, Math.min(1.25, prod));
         u.volume = 1;
@@ -843,6 +881,40 @@ function speakLocal(clean, c) {
   });
 }
 
+/* ---------------------------------------------------------
+   기기 음성 대체 안내 (2026-12-13 v12)
+   · 무료 키 한도(429) 등으로 Gemini 목소리 대신 기기 음성으로 읽을 때,
+     지금 들리는 목소리가 AI 목소리가 아님을 화면에서 알 수 있게 한다.
+   · 토스트를 매번 띄우지 않고, 무대 아래 상태 배지 한 줄로만 조용히 알린다.
+--------------------------------------------------------- */
+let voiceNoteTimer = null;
+function fallbackNoteKind() {
+  if (Date.now() < ttsQuotaUntil) return 'quota';
+  if (Date.now() < ttsBlockedUntil) return 'error';
+  return '';
+}
+function showVoiceNote(kind) {
+  const box = el.voiceNote;
+  if (!box || !el.voiceNoteText) return;
+  clearTimeout(voiceNoteTimer);
+  document.body.classList.toggle('has-voice-note', !!kind);
+  if (!kind) { box.hidden = true; box.removeAttribute('data-state'); return; }
+  box.hidden = false;
+  box.dataset.state = kind === 'speaking' ? 'speaking' : kind;
+  el.voiceNoteText.textContent = kind === 'quota'
+    ? 'AI 목소리 무료 한도가 차서 기기 음성으로 들려드려요'
+    : kind === 'error'
+      ? 'AI 목소리를 받지 못해 기기 음성으로 들려드려요'
+      : '기기 음성으로 대체 중';
+  if (kind === 'quota' || kind === 'error') {
+    // 한도 휴식·실패 휴식이 끝나면 안내도 스스로 사라진다.
+    const until = kind === 'quota' ? ttsQuotaUntil : ttsBlockedUntil;
+    voiceNoteTimer = setTimeout(() => {
+      if (el.voiceNote && el.voiceNote.dataset.state === kind && !fallbackNoteKind()) showVoiceNote('');
+    }, Math.max(1000, until - Date.now() + 400));
+  }
+}
+
 let speakSeq = 0;
 async function speak(text, c) {
   if (state.settings.muted) return;
@@ -857,8 +929,20 @@ async function speak(text, c) {
     const ttsReady = state.apiKey && c.ttsVoice
       && Date.now() >= ttsBlockedUntil && Date.now() >= ttsQuotaUntil;
     if (ttsReady) played = await speakTts(clean, c, my);
-    if (played === 'blocked') return;   // 허용 안내를 띄웠다 (기기 음성도 같이 막힌다)
-    if (!played && my === speakSeq) played = await speakLocal(clean, c);
+    if (played === 'blocked') { showVoiceNote(''); return; }   // 허용 안내를 띄웠다 (기기 음성도 같이 막힌다)
+    if (!played && my === speakSeq) {
+      // AI 목소리(Gemini TTS)를 못 썼다 → 기기 음성으로 대신 읽는다.
+      // 사용자가 "왜 목소리가 다르지?" 하고 오해하지 않도록 화면에도 알린다(2026-12-13 v12).
+      const expected = !!state.apiKey && !!c.ttsVoice;
+      if (expected) {
+        showVoiceNote('speaking');
+        const line = el.chatStatus.textContent || '';
+        if (/말하는 중/.test(line) && !/기기 음성/.test(line)) el.chatStatus.textContent = `${line} · 기기 음성`;
+      }
+      played = await speakLocal(clean, c);
+      // 말이 끝난 뒤: 한도(429)·연속 실패로 계속 기기 음성일 때만 안내를 남긴다.
+      if (expected) showVoiceNote(fallbackNoteKind());
+    }
     if (!played && my === speakSeq && !state.settings.muted) {
       // 두 방법 다 실패: 원인을 조용히 감추지 않지만, 같은 안내를 매 답변마다 띄우지는 않는다.
       const why = lastTtsError || lastPlayError || '알 수 없는 이유';
@@ -1100,6 +1184,7 @@ function updateStageName() {
 
 function backHome(fromPop) {
   const wasInChat = el.chat.classList.contains('is-active');
+  showVoiceNote('');
   stopSpeaking();
   stopRec(false);
   busy = false;
@@ -1962,6 +2047,20 @@ function openKeyModal(firstRun) {
   });
 }
 
+/* 설정 화면: 이 기기의 한국어 음성으로 남자·여자 캐릭터가 어떻게 읽히는지 짧게 보여 준다. */
+function deviceVoiceHint() {
+  const ko = koVoices();
+  if (!ko.length) return '';
+  const mv = pickVoice(byId('m1'));
+  const fv = pickVoice(byId('f1'));
+  const nm = (v) => (v ? `${esc(v.name)} (${voiceGenderLabel(v)})` : '없음');
+  let s = `<p class="hint">이 기기 음성 — 남자 캐릭터 ${nm(mv)} · 여자 캐릭터 ${nm(fv)}</p>`;
+  if (!mv || voiceGender(mv) !== 'male') {
+    s += `<p class="hint">남성 한국어 음성이 없어서 남자 친구 셋은 낮은 톤(피치 0.64~0.70)으로 읽습니다. 키를 넣으면 Gemini 남자 목소리로 읽습니다.</p>`;
+  }
+  return s;
+}
+
 function openSettings() {
   const s = state.settings;
   const ko = koVoices();
@@ -1981,9 +2080,10 @@ function openSettings() {
       </div>
       <p class="hint">모든 친구의 목소리는 1번 후보로 확정했습니다. 무료 키 한도(429)를 아끼려고 후보 비교 청취는 두지 않아요.</p>
       <select id="sel-voice" aria-label="대신 읽을 때 쓸 기기 음성">
-        <option value="">기기 음성 — 성격에 맞게 자동</option>
-        ${ko.map((v) => `<option value="${esc(v.voiceURI)}" ${s.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}
+        <option value="">기기 음성 — 남자/여자 성격에 맞게 자동</option>
+        ${ko.map((v) => `<option value="${esc(v.voiceURI)}" ${s.voiceURI === v.voiceURI ? 'selected' : ''}>${esc(v.name)} · ${voiceGenderLabel(v)} (${esc(v.lang)})</option>`).join('')}
       </select>
+      ${deviceVoiceHint()}
       <p class="hint">${state.apiKey ? '키가 있으면 Gemini 실제 목소리로 읽습니다. 위 선택은 목소리를 못 받을 때 대신 읽는 기기 음성입니다.' : (ko.length ? `키를 넣으면 Gemini 실제 목소리로 읽습니다. 지금은 이 기기의 한국어 음성 ${ko.length}개 중에서 골라 읽습니다.` : '이 브라우저에서 한국어 음성을 찾지 못했어요. 키를 넣으면 Gemini 실제 목소리로 읽습니다.')}</p>
       ${(lastTtsError || lastPlayError) ? `<p class="hint">마지막 소리 상태: ${esc((lastTtsError || lastPlayError).slice(0, 120))}</p>` : ''}
     </div>
@@ -2042,7 +2142,6 @@ function openSettings() {
       state.settings.soundWarnOff = false;
       soundGuideShown = false;
       soundWarnShown = false;
-      ttsFallbackNotified = false;
       save();
       toast('소리 실패 안내를 다시 띄웁니다.');
     });

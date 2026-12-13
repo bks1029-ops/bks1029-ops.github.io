@@ -294,6 +294,40 @@ body {
 }
 .caption strong { color: var(--text); }
 
+/* 기기 음성 대체 안내 (2026-12-13 v12)
+   무료 한도(429) 등으로 AI 목소리 대신 기기 음성으로 읽을 때만 나타난다. */
+.voice-note {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: fit-content; max-width: 100%; margin: 3px auto 0;
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 700; letter-spacing: -.2px; line-height: 1.35;
+  color: var(--dim);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 13%, transparent);
+  animation: noteIn .25s ease both;
+}
+.voice-note[hidden] { display: none; }
+.voice-note .vn-dot {
+  flex: 0 0 auto; width: 7px; height: 7px; border-radius: 999px;
+  background: var(--accent); opacity: .7;
+}
+.voice-note[data-state="speaking"] {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--accent) 48%, transparent);
+}
+.voice-note[data-state="speaking"] .vn-dot { opacity: 1; animation: blink 1.1s infinite; }
+.voice-note[data-state="quota"], .voice-note[data-state="error"] {
+  color: color-mix(in srgb, var(--text) 88%, transparent);
+}
+@keyframes noteIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+.stage.compact .voice-note { font-size: 12px; padding: 4px 10px; }
+/* 안내가 뜨면 대화 로그의 최소 높이를 살짝 줄여, 화면이 작은 기기에서도 입력창이 밀려나지 않게 한다. */
+body.has-voice-note .chat-log { min-height: 96px; }
+@media (max-height: 700px) {
+  .voice-note { font-size: 11.5px; padding: 3px 9px; margin-top: 1px; }
+  body.has-voice-note .chat-log { min-height: 76px; }
+}
+
 /* 대화 로그 */
 .chat-log {
   flex: 1 1 auto; min-height: 120px; overflow-y: auto; overscroll-behavior: contain;
